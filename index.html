@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Slide study</title>
+<meta name="claude:search" content="A study app that opens lecture slides (PDF, PowerPoint or Word) next to an AI tutor: side by side on a computer, slide above the assistant on a phone. Students page through slides, ask about the one on screen, generate study notes, take multiple-choice quizzes and review flip flashcards. Clean flat design in teal with orange highlights and line icons, like a modern e-learning reader with a chat panel.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#f3f6f5,#0c1312);--surface:light-dark(#fff,#141e1d);--surface2:light-dark(#eef3f2,#1a2726);--stage:light-dark(#e2eae8,#080d0c);
+ --ink:light-dark(#0f2a28,#e4f0ee);--mute:light-dark(#4f6267,#9db1ae);--line:light-dark(#d7e2e0,#263c39);
+ --pri:light-dark(#0f766e,#2dd4bf);--pri-h:light-dark(#0b5f59,#5eead4);--on-pri:light-dark(#fff,#03201d);--pri-soft:light-dark(#dff3ef,#113430);
+ --acc:light-dark(#c2410c,#fb923c);--acc-soft:light-dark(#ffedd5,#3b1e0c);
+ --ok:light-dark(#15803d,#4ade80);--ok-soft:light-dark(#dcfce7,#0f2e1b);--bad:light-dark(#dc2626,#f87171);--bad-soft:light-dark(#fee2e2,#3a1414);
+ --r:14px;--side:460px;--t:180ms ease}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{height:100dvh;margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.15;margin:0;font-weight:800;letter-spacing:-.01em}
+button,select,input,textarea{font:inherit;color:inherit}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);font-weight:700;font-size:15px;cursor:pointer;transition:background var(--t),border-color var(--t),color var(--t),transform 120ms ease;white-space:nowrap}
+.btn:hover{border-color:var(--pri);color:var(--pri)}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:var(--on-pri)}
+.btn.pri:hover{background:var(--pri-h);border-color:var(--pri-h);color:var(--on-pri)}
+.btn.ic{width:44px;padding:0}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--surface2);color:var(--ink)}
+.btn.sm{min-height:36px;font-size:14px;padding:0 12px;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--pri) 55%,transparent);outline-offset:2px}
+select,input[type=text],textarea{border:1.5px solid var(--line);background:var(--surface);border-radius:12px;min-height:44px;padding:8px 12px;font-size:16px;transition:border-color var(--t)}
+select:hover,input[type=text]:hover,textarea:hover{border-color:color-mix(in srgb,var(--pri) 45%,var(--line))}
+select:focus,input:focus,textarea:focus{border-color:var(--pri);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 20%,transparent)}
+.mute{color:var(--mute)}.sm-t{font-size:14px}
+/* header */
+header{height:64px;display:flex;align-items:center;gap:14px;padding:0 20px;background:var(--surface);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;flex:none}
+.mark{width:36px;height:36px;border-radius:10px;background:var(--pri);color:var(--on-pri);display:grid;place-items:center;position:relative}
+.mark::after{content:"";position:absolute;right:-3px;top:-3px;width:11px;height:11px;border-radius:50%;background:var(--acc);border:2px solid var(--surface)}
+.deck{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:var(--surface2);font-size:14px;font-weight:600;overflow:hidden}
+.deck span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.deck svg{color:var(--pri)}
+.hd-r{margin-left:auto;display:flex;gap:8px}
+#noai{display:flex;gap:10px;align-items:center;background:var(--acc-soft);color:var(--ink);padding:10px 20px;font-size:14px;font-weight:600;border-bottom:1px solid var(--line)}
+#noai svg{color:var(--acc)}
+/* start */
+#start{height:calc(100% - 64px);overflow:auto}
+.hero{max-width:1180px;margin:0 auto;padding:56px 28px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:56px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--pri-soft);color:var(--pri);font-weight:700;font-size:14px;margin-bottom:18px}
+.hero h1{font-size:clamp(34px,4.4vw,52px)}
+.hero h1 em{font-style:normal;color:var(--pri);background:linear-gradient(transparent 70%,var(--acc-soft) 70%)}
+.lead{font-size:18px;color:var(--mute);margin:18px 0 28px;max-width:34em}
+.flist{display:grid;gap:16px;margin:0;padding:0;list-style:none}
+.flist li{display:flex;gap:14px;align-items:flex-start}
+.tile{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line);color:var(--pri);flex:none}
+.flist b{display:block;font-size:16px}.flist span{color:var(--mute);font-size:15px}
+.drop{background:var(--surface);border:2px dashed color-mix(in srgb,var(--pri) 45%,var(--line));border-radius:24px;padding:28px;display:grid;justify-items:center;text-align:center;gap:14px;cursor:pointer;transition:border-color var(--t),background var(--t)}
+.drop:hover,.drop.over{border-color:var(--pri);background:color-mix(in srgb,var(--pri-soft) 55%,var(--surface))}
+.drop .mock{width:100%;max-width:460px;height:auto}
+.up{width:56px;height:56px;border-radius:50%;background:var(--pri);color:var(--on-pri);display:grid;place-items:center;margin-top:-4px}
+.up svg{width:26px;height:26px}
+.drop h2{font-size:22px}
+.types{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.types span{font-size:13px;font-weight:700;padding:4px 10px;border-radius:8px;background:var(--surface2);color:var(--mute)}
+.loadbar{width:100%;max-width:360px;height:8px;border-radius:9px;background:var(--surface2);overflow:hidden}
+.loadbar i{display:block;height:100%;width:0;background:var(--pri);transition:width 200ms ease}
+#prog:empty,#err:empty{display:none}
+#prog{font-weight:600;font-size:14px;margin:0;min-height:1.4em}#err{color:var(--bad);font-weight:700;margin:0}
+.steps{max-width:1180px;margin:0 auto;padding:8px 28px 56px}
+.steps h2{font-size:22px;margin-bottom:18px}
+.sgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:flex;gap:14px}
+.step b{display:block;margin-bottom:2px}.step p{margin:0;color:var(--mute);font-size:15px}
+/* study */
+#study{height:calc(100% - 64px);display:grid;grid-template-columns:minmax(0,1fr) 10px var(--side);gap:0;padding:14px}
+body.noai-on #study,body.noai-on #start{height:calc(100% - 64px - 42px)}
+.viewer{display:grid;grid-template-columns:132px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.vbar{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.pager{display:flex;align-items:center;gap:4px;background:var(--surface2);border-radius:12px;padding:2px}
+.pager .btn{min-height:40px;width:40px;border:0;background:transparent}
+.pager .btn:hover{background:var(--surface)}
+.pg{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px;padding:0 4px}
+.pg input{width:52px;min-height:36px;text-align:center;padding:4px;border-radius:9px;font-weight:700}
+.vbar .sp{flex:1}
+.rail{overflow-y:auto;padding:12px;display:grid;align-content:start;gap:12px;border-right:1px solid var(--line);background:var(--surface)}
+.th{display:grid;gap:4px;padding:0;border:0;background:none;cursor:pointer;text-align:left;font-size:12px;font-weight:700;color:var(--mute)}
+.th .f{border:2px solid var(--line);border-radius:8px;overflow:hidden;background:#fff;transition:border-color var(--t)}
+.th:hover .f{border-color:color-mix(in srgb,var(--pri) 50%,var(--line))}
+.th.on{color:var(--pri)}.th.on .f{border-color:var(--pri);box-shadow:0 0 0 3px var(--pri-soft)}
+.th canvas{display:block;width:100%}
+.th .tt{padding:6px;font-size:10px;line-height:1.3;color:#333;height:72px;overflow:hidden;font-weight:500}
+#stage{position:relative;display:grid;place-items:center;overflow:hidden;background:var(--stage)}
+#stage.doc{place-items:start center;overflow:auto;padding:24px}
+#sbox{background:#fff;border-radius:6px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.08),0 8px 28px rgba(0,0,0,.12);color:#111}
+#sbox canvas{display:block}
+#sbox.docpage{border-radius:10px;width:min(100%,760px);padding:44px 52px;font:17px/1.7 Georgia,serif;white-space:pre-wrap;color:#1d2a29}
+.docpage h4{font:700 13px "Plus Jakarta Sans",sans-serif;color:#0f766e;margin:0 0 14px}
+.gut{cursor:col-resize;position:relative;touch-action:none}
+.gut::after{content:"";position:absolute;left:3px;right:3px;top:calc(50% - 22px);height:44px;border-radius:4px;background:var(--line);transition:background var(--t)}
+.gut:hover::after,.gut.drag::after{background:var(--pri)}
+/* pptx render */
+.pp{position:relative;width:100%;height:100%;overflow:hidden;container-type:inline-size;font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif;line-height:1.12}
+.pp>*{position:absolute}
+.pp img{object-fit:fill}
+.tx{display:flex;flex-direction:column;padding:.5cqw .9cqw}
+.tx.a-ctr{justify-content:center}.tx.a-b{justify-content:flex-end}
+.tx p{margin:0 0 .35em;position:relative;white-space:pre-wrap;overflow-wrap:break-word}
+.tx .bu{position:absolute}
+.pp table{border-collapse:collapse;width:100%;height:100%;font-size:1.3cqw}
+.pp td{border:.1cqw solid #999;padding:.3cqw .5cqw;vertical-align:top}
+.pp .ch{border:.2cqw dashed #aaa;display:grid;place-items:center;color:#888;font-size:1.4cqw}
+.th .pp{pointer-events:none}
+/* side */
+.side{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:10px;padding:4px;background:var(--surface2);border-radius:14px;flex:none}
+.tabs button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;border:0;border-radius:10px;background:transparent;font-weight:700;font-size:14px;color:var(--mute);cursor:pointer;transition:background var(--t),color var(--t)}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected=true]{background:var(--surface);color:var(--pri);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.tabs svg{width:18px;height:18px}
+#pane{flex:1;overflow:auto;padding:6px 18px 18px}
+#foot{flex:none;padding:10px 14px 14px;border-top:1px solid var(--line)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+.md{font-size:15.5px;line-height:1.65}
+.md h1,.md h2{font-size:19px;margin:22px 0 8px}.md h3{font-size:16.5px;margin:16px 0 4px}
+.md>:first-child{margin-top:0}.md>:last-child{margin-bottom:0}
+.md p{margin:0 0 10px}
+.md strong{color:var(--ink);background:linear-gradient(transparent 62%,var(--acc-soft) 62%)}
+.md code{background:var(--surface2);padding:1px 5px;border-radius:5px;font-size:.92em}
+.md pre{background:var(--surface2);padding:10px;border-radius:10px;overflow-x:auto}
+.md table{border-collapse:collapse;display:block;overflow-x:auto}.md td,.md th{border:1px solid var(--line);padding:5px 8px}
+.md ul,.md ol{padding-left:1.25em;margin:0 0 10px}.md li{margin:3px 0}
+a.go{color:var(--pri);font-weight:700;text-decoration:none;padding:0 .2em;border-radius:6px;background:var(--pri-soft);cursor:pointer;white-space:nowrap;transition:background var(--t)}
+a.go:hover{background:var(--pri);color:var(--on-pri)}
+.empty{text-align:center;padding:20px 8px}
+.empty .art{width:64px;height:64px;border-radius:18px;background:var(--pri-soft);color:var(--pri);display:grid;place-items:center;margin:0 auto 14px}
+.empty .art svg{width:30px;height:30px}
+.empty h2{font-size:20px;margin-bottom:6px}.empty p{color:var(--mute);margin:0 auto 16px;max-width:30em;font-size:15px}
+.sug{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;text-align:left;margin-top:6px}
+.sug button{display:flex;flex-direction:column;gap:8px;align-items:flex-start;padding:14px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);cursor:pointer;font-weight:600;font-size:14px;line-height:1.35;transition:border-color var(--t),background var(--t)}
+.sug button:hover{border-color:var(--pri);background:color-mix(in srgb,var(--pri-soft) 50%,var(--surface))}
+.sug svg{color:var(--pri)}
+.chat{display:grid;gap:14px;padding-top:8px}
+.msg{display:flex;gap:10px;align-items:flex-start}
+.msg .av{width:30px;height:30px;border-radius:9px;background:var(--pri);color:var(--on-pri);display:grid;place-items:center;flex:none}
+.msg .av svg{width:16px;height:16px}
+.msg .bub{background:var(--surface2);border-radius:4px 16px 16px 16px;padding:12px 14px;flex:1}
+.msg.u{justify-content:flex-end}
+.msg.u .bub{background:var(--pri);color:var(--on-pri);border-radius:16px 4px 16px 16px;flex:none;max-width:86%;white-space:pre-wrap;font-size:15px}
+.msg.u small{display:block;font-size:12px;opacity:.8;font-weight:600;margin-bottom:2px}
+.dots{display:inline-flex;gap:4px;padding:6px 0}.dots i{width:7px;height:7px;border-radius:50%;background:var(--mute);animation:b 1s infinite ease-in-out}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:8px}
+.chips button{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:13px;font-weight:600;cursor:pointer;transition:border-color var(--t),color var(--t)}
+.chips button:hover{border-color:var(--pri);color:var(--pri)}
+.chips svg{width:15px;height:15px}
+.composer{border:1.5px solid var(--line);border-radius:16px;background:var(--surface);transition:border-color var(--t),box-shadow var(--t)}
+.composer:focus-within{border-color:var(--pri);box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 18%,transparent)}
+.composer textarea{display:block;width:100%;border:0;background:transparent;resize:none;min-height:52px;max-height:160px;padding:12px 14px 4px;box-shadow:none}
+.composer textarea:focus{box-shadow:none}
+.crow{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px}
+.ctx{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--mute)}
+.ctx b{color:var(--pri)}.ctx svg{width:16px;height:16px}
+.crow .btn{margin-left:auto;min-height:40px;width:40px;padding:0;border-radius:11px}
+#tstat{color:var(--bad);font-size:14px;margin:6px 0 0;font-weight:600}
+/* forms */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.fields label{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--mute)}
+.seg{display:inline-flex;background:var(--surface2);border-radius:12px;padding:3px;gap:2px}
+.seg button{min-height:38px;padding:0 12px;border:0;border-radius:9px;background:transparent;font-weight:700;font-size:14px;color:var(--mute);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--pri);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.stat{font-size:14px;font-weight:600;color:var(--mute)}
+.stat.err{color:var(--bad)}
+/* quiz */
+.qhead{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;color:var(--mute);margin-bottom:6px}
+.meter{height:8px;background:var(--surface2);border-radius:9px;overflow:hidden;margin-bottom:16px}
+.meter i{display:block;height:100%;background:var(--pri);border-radius:9px;transition:width 300ms ease}
+.qtext{font-size:18px;font-weight:700;line-height:1.4;margin:0 0 14px}
+.opts{display:grid;gap:8px}
+.opts button{display:flex;gap:12px;align-items:center;text-align:left;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);cursor:pointer;font-weight:500;font-size:15px;transition:border-color var(--t),background var(--t)}
+.opts button:hover:not(:disabled){border-color:var(--pri)}
+.opts .l{width:30px;height:30px;border-radius:9px;background:var(--surface2);display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+.opts button.right{border-color:var(--ok);background:var(--ok-soft)}.opts button.right .l{background:var(--ok);color:#fff}
+.opts button.wrong{border-color:var(--bad);background:var(--bad-soft)}.opts button.wrong .l{background:var(--bad);color:#fff}
+.opts button:disabled{cursor:default}
+.opts .tag{margin-left:auto;display:inline-flex}
+.expl{margin-top:14px;padding:14px;border-radius:12px;background:var(--surface2);font-size:15px}
+.expl b.ok{color:var(--ok)}.expl b.no{color:var(--bad)}
+.result{text-align:center;padding:8px 0 14px}
+.ring{width:120px;height:120px;margin:0 auto 10px}
+.review{list-style:none;padding:0;margin:14px 0;display:grid;gap:10px;text-align:left}
+.review li{border:1px solid var(--line);border-left:4px solid var(--bad);border-radius:10px;padding:12px;font-size:14.5px}
+/* cards */
+.fc{perspective:1200px;height:250px;cursor:pointer;margin:4px 0 14px}
+.fc .in{position:relative;width:100%;height:100%;transition:transform .5s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d}
+.fc.flip .in{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;border-radius:18px;display:grid;place-items:center;padding:28px 22px;text-align:center;overflow:auto}
+.fc .front{background:var(--surface);border:1.5px solid var(--line);font-size:21px;font-weight:700;box-shadow:0 6px 0 var(--pri-soft)}
+.fc .back{transform:rotateY(180deg);background:var(--pri);color:var(--on-pri);font-size:17px;font-weight:500}
+.fc .face small{position:absolute;top:12px;left:16px;font-size:12px;font-weight:700;opacity:.75}
+.fc .back a.go{background:rgba(255,255,255,.2);color:inherit}
+.cbtn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cbtn .btn{min-height:50px}
+.btn.okb{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.okb:hover{filter:brightness(1.08);color:#fff;border-color:var(--ok)}
+.kbd{font-size:13px;color:var(--mute);text-align:center;margin-top:10px}
+.mob{display:none}
+.chip{border-radius:999px;color:var(--pri);border-color:color-mix(in srgb,var(--pri) 40%,var(--line))}
+.aibar{margin:0 14px 6px;display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--mute)}.aibar .loadbar{max-width:none}
+.modal{position:fixed;inset:0;background:rgba(5,20,18,.55);display:grid;place-items:center;padding:16px;z-index:40}
+.mbox{background:var(--surface);border-radius:20px;padding:24px;width:min(100%,520px);max-height:100%;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.mbox h2{font-size:22px;margin-bottom:6px}.mbox p{margin:0 0 14px}
+.mlist{display:grid;gap:8px;margin-bottom:14px}
+.mopt{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;cursor:pointer;transition:border-color var(--t),background var(--t)}
+.mopt:has(input:checked){border-color:var(--pri);background:color-mix(in srgb,var(--pri-soft) 60%,var(--surface))}
+.mopt input{margin-top:4px;accent-color:var(--pri);width:18px;height:18px}
+.mopt em{font-style:normal;color:var(--mute);font-size:13px;font-weight:600;margin-left:4px}
+.mopt small{display:block;color:var(--mute);font-size:14px}
+.warn{background:var(--bad-soft);color:var(--ink);padding:10px 12px;border-radius:10px;font-size:14px;font-weight:600}
+.warn a{color:var(--pri)}
+.mrow{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+body.quizmode #study{grid-template-columns:minmax(0,1fr)}
+body.quizmode .viewer,body.quizmode .gut{display:none}
+body.quizmode .side{width:min(100%,760px);justify-self:center}
+.lockbar{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:14px;border-radius:12px;background:var(--acc-soft);font-size:14px;font-weight:600}
+.lockbar svg{color:var(--acc)}.lockbar .btn{margin-left:auto}
+.tabs button:disabled{opacity:.4;cursor:not-allowed}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+/* phones */
+@media(max-width:819px){
+ header{height:56px;padding:0 12px;gap:10px}
+ .brand{font-size:17px}body.in .brand .nm{display:none}
+ .chips{flex-wrap:nowrap;overflow-x:auto}
+ .sug{grid-template-columns:minmax(0,1fr);gap:6px}.sug button{flex-direction:row;align-items:center;padding:10px 12px}
+ .empty{padding:8px 0}.empty .art{display:none}.empty h2{font-size:17px}.empty p{font-size:14px;margin-bottom:10px}
+ .mark{width:32px;height:32px}
+ .deck{flex:1;font-size:13px}
+ .hd-r .lbl{display:none}.hd-r .btn{width:44px;padding:0}
+ #start{height:calc(100% - 56px)}
+ .hero{grid-template-columns:minmax(0,1fr);padding:22px 16px;gap:22px}
+ .hero h1{font-size:30px}.lead{font-size:16px;margin:12px 0 0}
+ .flist{display:none}
+ .drop{padding:20px;border-radius:20px}.drop .mock{display:none}
+ .steps{padding:0 16px 32px}.sgrid{grid-template-columns:minmax(0,1fr)}
+ #study{height:calc(100% - 56px);grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);padding:0;gap:0}
+ body.noai-on #study,body.noai-on #start{height:calc(100% - 56px - 42px)}
+ .gut,.rail{display:none}
+ .viewer{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 32dvh;border-radius:0;border-width:0 0 1px}
+ .viewer.min{grid-template-rows:auto}.viewer.min #stage{display:none}
+ .vbar{padding:8px;gap:6px}
+ .vbar .lbl{display:none}.vbar .act{width:44px;padding:0}
+ .mob{display:inline-flex}
+ #stage{touch-action:pan-y}
+ .side{border-radius:0;border:0}
+ .tabs{margin:8px}.tabs button{flex-direction:column;gap:2px;font-size:11.5px;min-height:46px}
+ #pane{padding:4px 14px 14px}
+ #foot{padding:8px 10px 10px}
+ .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .fc{height:210px}.fc .front{font-size:19px}
+ .kbd{display:none}
+ #sbox.docpage{padding:20px;font-size:15px}#stage.doc{padding:10px}
+}
+</style></head><body>
+<header>
+ <div class="brand"><span class="mark"><svg class="i" data-i="book"></svg></span><span class="nm">Slide study</span></div>
+ <div class="deck" id="deck" hidden><svg class="i" data-i="file"></svg><span id="dname"></span></div>
+ <div class="hd-r"><button class="btn sm chip" id="mchip" type="button" hidden aria-label="Change the free AI model"><svg class="i" data-i="spark"></svg><span>Free AI</span></button><button class="btn" id="newBtn" type="button" hidden aria-label="Open another file"><svg class="i" data-i="upload"></svg><span class="lbl">Open another file</span></button></div>
+</header>
+<div id="noai" hidden><svg class="i" data-i="lock"></svg><span>The AI tutor works when this page is opened on claude.ai while signed in. You can still read your slides.</span></div>
+
+<main id="start">
+ <section class="hero">
+  <div>
+   <span class="pill"><svg class="i" data-i="spark"></svg>AI study companion</span>
+   <h1>Study your slides with a <em>tutor</em> beside you</h1>
+   <p class="lead">Open your lecture slides and page through them while the tutor explains what's on screen, writes notes, quizzes you and makes flashcards.</p>
+   <ul class="flist">
+    <li><span class="tile"><svg class="i" data-i="chat"></svg></span><div><b>Ask about any slide</b><span>The tutor sees the slide you're on and answers from your course material.</span></div></li>
+    <li><span class="tile"><svg class="i" data-i="cap"></svg></span><div><b>Notes, quizzes and flashcards</b><span>Every answer links back to the slide it came from.</span></div></li>
+    <li><span class="tile"><svg class="i" data-i="lock"></svg></span><div><b>Your file stays with you</b><span>Slides open in your browser. Text goes to Claude only when you ask.</span></div></li>
+   </ul>
+  </div>
+  <div>
+   <label class="drop" id="drop" tabindex="0" aria-describedby="prog">
+    <svg class="mock" viewBox="0 0 460 190" aria-hidden="true">
+     <rect x="1" y="1" width="458" height="188" rx="14" fill="var(--surface2)" stroke="var(--line)"/>
+     <rect x="14" y="14" width="40" height="28" rx="4" fill="var(--surface)" stroke="var(--pri)" stroke-width="2"/>
+     <rect x="14" y="50" width="40" height="28" rx="4" fill="var(--surface)" stroke="var(--line)"/>
+     <rect x="14" y="86" width="40" height="28" rx="4" fill="var(--surface)" stroke="var(--line)"/>
+     <rect x="66" y="14" width="232" height="162" rx="8" fill="var(--surface)" stroke="var(--line)"/>
+     <rect x="84" y="34" width="120" height="12" rx="4" fill="var(--ink)"/>
+     <rect x="84" y="60" width="180" height="7" rx="3" fill="var(--mute)" opacity=".55"/>
+     <rect x="84" y="76" width="160" height="7" rx="3" fill="var(--mute)" opacity=".55"/>
+     <rect x="84" y="104" width="78" height="54" rx="6" fill="var(--pri-soft)"/>
+     <circle cx="123" cy="131" r="15" fill="var(--pri)"/>
+     <rect x="176" y="108" width="100" height="7" rx="3" fill="var(--mute)" opacity=".4"/>
+     <rect x="176" y="124" width="80" height="7" rx="3" fill="var(--mute)" opacity=".4"/>
+     <rect x="310" y="14" width="136" height="162" rx="8" fill="var(--surface)" stroke="var(--line)"/>
+     <rect x="356" y="28" width="78" height="22" rx="8" fill="var(--pri)"/>
+     <rect x="322" y="60" width="18" height="18" rx="5" fill="var(--pri)"/>
+     <rect x="346" y="60" width="88" height="46" rx="8" fill="var(--surface2)"/>
+     <rect x="354" y="70" width="66" height="5" rx="2.5" fill="var(--mute)" opacity=".6"/>
+     <rect x="354" y="82" width="52" height="5" rx="2.5" fill="var(--mute)" opacity=".6"/>
+     <rect x="354" y="94" width="40" height="5" rx="2.5" fill="var(--acc)" opacity=".8"/>
+     <rect x="322" y="142" width="112" height="24" rx="8" fill="none" stroke="var(--line)" stroke-width="1.5"/>
+     <circle cx="422" cy="154" r="7" fill="var(--pri)"/>
+    </svg>
+    <span class="up"><svg class="i" data-i="upload"></svg></span>
+    <h2>Drop your slides here</h2>
+    <span class="mute sm-t">or <b style="color:var(--pri)">browse your files</b></span>
+    <span class="types"><span>PDF</span><span>PowerPoint</span><span>Word</span><span>Text</span></span>
+    <div class="loadbar" id="lbar" hidden><i></i></div>
+    <p id="prog" aria-live="polite"></p><p id="err" role="alert"></p>
+    <p class="mute sm-t" id="other" style="margin:4px 0 0"></p>
+    <input type="file" id="file" accept=".pdf,.pptx,.docx,.txt,.md,application/pdf" hidden>
+   </label>
+  </div>
+ </section>
+ <section class="steps" aria-labelledby="hw">
+  <h2 id="hw">How it works</h2>
+  <div class="sgrid">
+   <div class="step"><span class="tile"><svg class="i" data-i="upload"></svg></span><div><b>Open your slides</b><p>PDF shows your slides exactly. PowerPoint is redrawn from the file.</p></div></div>
+   <div class="step"><span class="tile"><svg class="i" data-i="chat"></svg></span><div><b>Ask as you read</b><p>"Explain this slide", "give me an example", or any question.</p></div></div>
+   <div class="step"><span class="tile"><svg class="i" data-i="target"></svg></span><div><b>Test yourself</b><p>Quizzes and flashcards from your own slides, with explanations.</p></div></div>
+  </div>
+ </section>
+</main>
+
+<main id="study" hidden>
+ <section class="viewer" aria-label="Slides">
+  <div class="vbar">
+   <div class="pager">
+    <button class="btn ic" id="prev" type="button" aria-label="Previous slide"><svg class="i" data-i="left"></svg></button>
+    <div class="pg"><input type="text" inputmode="numeric" id="pgIn" aria-label="Slide number"><span class="mute" id="pgOf"></span></div>
+    <button class="btn ic" id="next" type="button" aria-label="Next slide"><svg class="i" data-i="right"></svg></button>
+   </div>
+   <span class="sp"></span>
+   <button class="btn sm act" type="button" id="qzHere" aria-label="Quiz me on this slide"><svg class="i" data-i="checks"></svg><span class="lbl">Quiz me</span></button>
+   <button class="btn pri sm act" type="button" id="exHere" aria-label="Explain this slide"><svg class="i" data-i="spark"></svg><span class="lbl">Explain</span></button>
+   <button class="btn ghost sm ic mob" type="button" id="hideSl" aria-expanded="true" aria-label="Hide slide"><svg class="i" data-i="up"></svg></button>
+  </div>
+  <nav class="rail" id="rail" aria-label="All slides"></nav>
+  <div id="stage"><div id="sbox"></div></div>
+ </section>
+ <div class="gut" id="gut" role="separator" aria-orientation="vertical" aria-label="Resize panels" tabindex="0"></div>
+ <section class="side" aria-label="Study assistant">
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="aibar" id="aibar" hidden role="status"><span></span><div class="loadbar"><i></i></div></div>
+  <div id="pane" role="tabpanel"></div>
+  <div id="foot"></div>
+ </section>
+</main>
+
+<div class="modal" id="picker" hidden role="dialog" aria-modal="true" aria-labelledby="ptitle"><div class="mbox">
+ <h2 id="ptitle">Set up the free AI</h2>
+ <p class="mute">It runs on this device, with no account and no limits. Pick a size: it downloads once and is saved in this browser. Use Wi-Fi if you can.</p>
+ <div id="mlist" class="mlist"></div>
+ <p id="nogpu" class="warn" hidden>This browser can't run the free AI. Use a recent Chrome or Edge on a computer, or <a id="clink" target="_blank" rel="noopener">open the Claude version</a>.</p>
+ <p class="mute sm-t">The free AI is less capable than Claude: check important facts against your slides. It reads text only, not pictures.</p>
+ <div class="mrow"><button class="btn" type="button" id="mcancel">Cancel</button><button class="btn pri" type="button" id="mgo">Download and start</button></div>
+</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+{
+const ICONS={
+ book:'<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+ file:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>',
+ upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
+ spark:'<path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0L14.06 8.5a2 2 0 0 0 1.44 1.44l6.14 1.58a.5.5 0 0 1 0 .96l-6.14 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z"/>',
+ chat:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+ notes:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+ checks:'<path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>',
+ layers:'<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
+ send:'<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+ check:'<path d="M20 6 9 17l-5-5"/>',x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+ again:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+ shuffle:'<path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.97a4 4 0 0 0 3.3-1.7l5.45-7.6a4 4 0 0 1 3.3-1.7H22"/><path d="M2 6h1.97a4 4 0 0 1 3.6 2.2"/><path d="M22 18h-6.04a4 4 0 0 1-3.3-1.8l-.36-.45"/>',
+ copy:'<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+ trash:'<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+ left:'<path d="m15 18-6-6 6-6"/>',right:'<path d="m9 18 6-6-6-6"/>',up:'<path d="m18 15-6-6-6 6"/>',down:'<path d="m6 9 6 6 6-6"/>',
+ cap:'<path d="M21.42 10.92a1 1 0 0 0-.02-1.84L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.83l8.57 3.91a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>',
+ bulb:'<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
+ target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+ link:'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+ help:'<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+ lock:'<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+ slide:'<path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/>'
+};
+const ic=(n,extra='')=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"${extra}>${ICONS[n]}</svg>`;
+document.querySelectorAll('svg[data-i]').forEach(s=>{s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');s.innerHTML=ICONS[s.dataset.i]});
+
+const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+const KEY='slidestudy.v2',MAXC=150000;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const md=s=>{s=String(s??'');
+ if(!window.marked||!window.DOMPurify)return '<p>'+esc(s).replace(/\n/g,'<br>')+'</p>';
+ s=s.replace(/\b(Slides?|Pages?|Sections?) (\d+)(?:\s*[–-]\s*(\d+))?/g,(m,w,a)=>`[${m}](#go-${a})`);
+ const h=DOMPurify.sanitize(marked.parse(s),{FORBID_TAGS:['style','form','input','button','textarea','select','img','iframe'],FORBID_ATTR:['style','class','id']});
+ return h.replace(/<a href="#go-(\d+)">/g,'<a class="go" href="#go-$1" data-go="$1">')};
+
+let S={deck:null,cur:1,tab:'tutor',notes:'',detail:'Standard',chat:[],draft:'',quiz:null,cards:null};
+let R=null,sample=null,aiKnown=false,canImg=false,busy=false;
+const hot=window.claude?.hot;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+hot?.snapshot(()=>S);
+const U=()=>S.deck?.unit||'slide';
+const N=()=>S.deck?.slides.length||0;
+
+/* ---------- AI ---------- */
+(async()=>{if(!window.claude?.use){aiKnown=true;return}try{sample=await window.claude.use('sample')}catch(e){sample=null}
+ aiKnown=true;$('#noai').hidden=!!sample;document.body.classList.toggle('noai-on',!sample);
+ if(sample){try{const l=await sample.limits();canImg=!!l?.images}catch(e){}}})();
+
+const pageImgCache=new Map();
+async function curImages(){
+ if(!R||!canImg)return [];const n=S.cur;
+ if(R.kind==='pdf'){
+  if(!pageImgCache.has(n)){try{const p=await R.pdf.getPage(n);pageImgCache.set(n,await renderPageJpeg(p,1100))}catch(e){pageImgCache.set(n,null)}}
+  const b=pageImgCache.get(n);return b?[{label:`${cap(U())} ${n} (the one on screen)`,blob:b}]:[]}
+ if(R.kind==='pptx')return (R.slides[n-1]?.pics||[]).slice(0,3).map(b=>({label:`a picture on ${cap(U())} ${n} (the one on screen)`,blob:b}));
+ return [];
+}
+function material(extra){
+ const d=S.deck;let s='',trunc=false;
+ for(const x of d.slides){const b=`\n[${cap(d.unit)} ${x.n}]\n${x.text||'(no text on this '+d.unit+')'}\n`;if(s.length+b.length>MAXC){trunc=true;break}s+=b}
+ const imgs=[...(extra||[])];
+ if(canImg&&R?.imgs)for(const i of R.imgs){if(imgs.length>=8)break;if(!imgs.some(x=>x.label.startsWith(cap(U())+' '+i.n+' ')))imgs.push({label:`${cap(U())} ${i.n} (little text, mostly visual)`,blob:i.blob})}
+ let head=`Study material: "${d.name}" (${d.slides.length} ${d.unit}s).`;
+ if(trunc)head+=' The material is long and was cut short; only the first part is included.';
+ if(imgs.length)head+=' Images are attached, in this order: '+imgs.map((x,i)=>`${i+1}) ${x.label}`).join('; ')+'.';
+ return {text:head+'\n\nMATERIAL:\n'+s,imgs};
+}
+async function ask(input,opts={},json,extra){
+ if(!sample)throw {message:aiKnown?'The tutor is not available here. Open this page on claude.ai, signed in.':'The tutor is still connecting. Try again in a moment.'};
+ const m=material(extra);const o={...opts};
+ if(m.imgs.length)o.images=m.imgs.map(i=>i.blob);
+ const run=o2=>json?sample.json(input(m.text),o2):sample(input(m.text),o2);
+ try{return await run(o)}catch(e){
+  if(o.images&&e?.code!=='rate_limited'&&e?.code!=='not_granted'){delete o.images;return await run(o)}
+  throw e}
+}
+const errText=e=>e?.code==='rate_limited'?'Too many requests right now. Wait a minute, then try again.':e?.code==='not_granted'?'AI access was not allowed for this page.':(e?.message||'Something went wrong. Try again.');
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- free on-device AI (used when the page is not on claude.ai) ---------- */
+const LOCAL=!(window.claude&&typeof window.claude.use==='function');
+const CLAUDE_URL='https://claude.ai/artifact/TRKv4HEGdjnxcEhVnM2n1h';
+const FREE_URL='https://nanayawdanquah928-collab.github.io/slide-study/';
+const WL='https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/+esm';
+const MODELS=[
+ {id:'Qwen2.5-0.5B-Instruct-q4f16_1-MLC',name:'Fast',size:'about 300 MB',note:'Quickest, simplest answers. For phones and older laptops.'},
+ {id:'Qwen2.5-1.5B-Instruct-q4f16_1-MLC',name:'Balanced',size:'about 900 MB',note:'Good answers on most laptops.'},
+ {id:'Qwen3-4B-q4f16_1-MLC',name:'Smartest',size:'about 2.3 GB',note:'Best answers. Needs a newer laptop with 8 GB of memory or more.',think:true}];
+const MKEY='slidestudy.model';
+const getModel=()=>{try{const id=localStorage.getItem(MKEY);return MODELS.find(m=>m.id===id)||null}catch(e){return null}};
+let engine=null,engineId=null,loadingP=null,pickRes=null;
+const hasGPU=()=>!!navigator.gpu||!!window.__testEngine;
+function aiStatus(t,p){const b=$('#aibar');if(!b)return;b.hidden=!t;if(!t)return;b.querySelector('span').textContent=t;b.querySelector('i').style.width=(p==null?8:Math.max(4,p*100))+'%'}
+function modelChip(){const c=$('#mchip');if(!c)return;c.hidden=!LOCAL;const m=getModel();c.querySelector('span').textContent=m?`Free AI · ${m.name}`:'Free AI'}
+function openPicker(){
+ const cur=getModel()||MODELS[1];const d=$('#picker');
+ d.querySelector('#mlist').innerHTML=MODELS.map(m=>`<label class="mopt"><input type="radio" name="mdl" value="${m.id}"${m.id===cur.id?' checked':''}><span><b>${m.name}</b> <em>${m.size}</em><small>${m.note}</small></span></label>`).join('');
+ d.querySelector('#nogpu').hidden=hasGPU();d.querySelector('#mgo').disabled=!hasGPU();
+ d.hidden=false;d.querySelector('input:checked')?.focus();
+ return new Promise(r=>pickRes=r);
+}
+function closePicker(id){$('#picker').hidden=true;const r=pickRes;pickRes=null;if(id){try{localStorage.setItem(MKEY,id)}catch(e){}modelChip()}r?.(id||null)}
+async function getEngine(m){
+ if(window.__testEngine)return window.__testEngine;
+ if(engine&&engineId===m.id)return engine;
+ if(loadingP)return loadingP;
+ loadingP=(async()=>{
+  aiStatus('Starting the free AI…',0);
+  try{
+   if(engine){try{await engine.unload()}catch(e){}engine=null}
+   const src=`import {WebWorkerMLCEngineHandler} from "${WL}";const h=new WebWorkerMLCEngineHandler();self.onmessage=m=>h.onmessage(m);`;
+   const w=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})),{type:'module'});
+   const wl=await import(WL);
+   engine=await wl.CreateWebWorkerMLCEngine(w,m.id,{initProgressCallback:r=>{
+    const p=r.progress||0,mb=r.text.match(/(\d+)MB loaded/);
+    aiStatus(/cache/i.test(r.text)&&!/fetch/i.test(r.text)?`Loading the ${m.name} AI from this device… ${Math.round(p*100)}%`:`Downloading the ${m.name} AI (${m.size})… ${Math.round(p*100)}%${mb?` · ${mb[1]} MB`:''}`,p)}});
+   engineId=m.id;return engine;
+  }catch(e){engine=null;engineId=null;throw {message:`The free AI couldn't start on this device${e?.message?` (${String(e.message).slice(0,120)})`:''}. Try the Fast model, or use Chrome or Edge on a computer.`}}
+  finally{aiStatus('')}
+ })();
+ try{return await loadingP}finally{loadingP=null}
+}
+async function ensureLocal(){
+ let m=getModel();
+ if(!m){const id=await openPicker();if(!id)throw {message:'Choose a free AI model to use this.'};m=getModel()}
+ if(!hasGPU())throw {message:"This browser can't run the free AI. Use Chrome or Edge on a computer, or open the Claude version."};
+ return getEngine(m);
+}
+const stripThink=t=>t.replace(/<think>[\s\S]*?(<\/think>|$)\s*/g,'');
+async function lgen(messages,{onText,max=700,schema}={}){
+ const e=await ensureLocal();const m=getModel();
+ const req={messages,temperature:schema?0.3:0.6,max_tokens:max};
+ if(m?.think)req.extra_body={enable_thinking:false};
+ if(schema){req.response_format={type:'json_object',schema:JSON.stringify(schema)};const r=await e.chat.completions.create(req);
+  try{return JSON.parse(stripThink(r.choices[0].message.content||''))}catch(x){return null}}
+ req.stream=true;let t='';
+ for await(const c of await e.chat.completions.create(req)){t+=c.choices?.[0]?.delta?.content||'';onText?.(stripThink(t))}
+ return stripThink(t).trim();
+}
+/* small models read only a few slides at a time */
+const LBUDGET=5000;
+const sTxt=(x,c=1400)=>`[${cap(U())} ${x.n}]\n${(x.text||'(no text)').slice(0,c)}\n`;
+const wordsOf=s=>new Set((String(s).toLowerCase().match(/[a-z0-9]{4,}/g)||[]));
+function pickSlides(q){
+ const sl=S.deck.slides,out=[],seen=new Set();let len=0;
+ const add=x=>{if(!x||seen.has(x.n))return;const t=sTxt(x);if(len+t.length>LBUDGET)return;seen.add(x.n);out.push(x);len+=t.length};
+ add(sl[S.cur-1]);add(sl[S.cur]);add(sl[S.cur-2]);
+ const qw=wordsOf(q);if(qw.size)sl.map(x=>{const w=wordsOf(x.text);let s=0;for(const v of qw)if(w.has(v))s++;return [s,x]}).filter(a=>a[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,4).forEach(a=>add(a[1]));
+ return out.sort((a,b)=>a.n-b.n).map(x=>sTxt(x)).join('\n');
+}
+const outlineOf=()=>S.deck.slides.map(x=>`${x.n}: ${(x.text||'').split('\n')[0].slice(0,50)}`).join('; ').slice(0,1200);
+function groupsOf(list,budget){const g=[];let cur=[],len=0;for(const x of list){const t=sTxt(x,1800).length;if(cur.length&&len+t>budget){g.push(cur);cur=[];len=0}cur.push(x);len+=t}if(cur.length)g.push(cur);return g}
+function parseRange(r){const n=N();if(!r)return S.deck.slides;const set=new Set();
+ for(const part of r.split(/[,;\s]+/)){const m=part.match(/^(\d+)(?:\s*[-–]\s*(\d+))?$/);if(!m)continue;const a=+m[1],b=m[2]?+m[2]:a;for(let i=Math.max(1,Math.min(a,b));i<=Math.min(n,Math.max(a,b));i++)set.add(i)}
+ const l=S.deck.slides.filter(x=>set.has(x.n));return l.length?l:S.deck.slides}
+const shuffleOpts=q=>{const idx=shuffle(q.options.map((_,i)=>i));return {...q,options:idx.map(i=>q.options[i]),answer:idx.indexOf(q.answer)}};
+async function localChat(onText){
+ const last=S.chat[S.chat.length-1];
+ const sys=`You are a friendly tutor helping a university student study their lecture ${U()}s called "${S.deck.name}". Answer using the ${U()}s below and mention ${U()} numbers like (${cap(U())} 3). Use simple words, short paragraphs and an example when helpful. Use Markdown. If the answer is not in the ${U()}s, say so and then help from general knowledge, marked "(beyond the slides)". Keep answers under 200 words.\n\nOutline of all ${U()}s: ${outlineOf()}\n\nRelevant ${U()}s:\n${pickSlides(last.content)}`;
+ const hist=S.chat.slice(-7,-1).map(m=>({role:m.role,content:m.content.slice(0,700)}));
+ return lgen([{role:'system',content:sys},...hist,{role:'user',content:`(I'm looking at ${cap(U())} ${last.at}.) ${last.content}`}],{onText,max:600});
+}
+async function localNotes(onText,prog){
+ const g=groupsOf(S.deck.slides,4200),per={Brief:[3,220],Standard:[5,380],Detailed:[8,600]}[S.detail];let all='';
+ for(const [i,grp] of g.entries()){
+  prog(`Writing part ${i+1} of ${g.length}…`);
+  const a=grp[0].n,b=grp[grp.length-1].n,head=`## ${cap(U())}${a===b?' '+a:`s ${a}–${b}`}\n\n`;
+  const t=await lgen([{role:'system',content:'You write clear, accurate study notes for university students. Use only the given material.'},
+   {role:'user',content:`${grp.map(x=>sTxt(x,1800)).join('\n')}\n\nWrite study notes for the ${U()}s above as about ${per[0]} Markdown bullet points. Bold each key term. Mention the ${U()} number in brackets after each point, like (${cap(U())} ${a}). No heading, no introduction.`}],
+   {max:per[1],onText:x=>onText(all+head+x)});
+  all+=head+t+'\n\n';onText(all);
+ }
+ return all.trim();
+}
+const QSCHEMA=k=>({type:'object',properties:{questions:{type:'array',minItems:k,maxItems:k,items:{type:'object',properties:{question:{type:'string'},options:{type:'array',items:{type:'string'},minItems:4,maxItems:4},answer:{type:'integer'},explanation:{type:'string'},slide:{type:'integer'}},required:['question','options','answer','explanation','slide']}}},required:['questions']});
+const CSCHEMA=k=>({type:'object',properties:{cards:{type:'array',minItems:k,maxItems:k,items:{type:'object',properties:{front:{type:'string'},back:{type:'string'},slide:{type:'integer'}},required:['front','back','slide']}}},required:['cards']});
+async function localQuiz(n,d,range,prog){
+ const g=shuffle(groupsOf(parseRange(range),2800)),out=[],seen=new Set();let tries=0;
+ while(out.length<n&&tries<n+6){
+  const grp=g[tries%g.length];tries++;const k=Math.min(2,n-out.length);
+  prog(`Writing question ${out.length+1} of ${n}…`);
+  const r=await lgen([{role:'system',content:'You write accurate multiple-choice exam questions for university students, using only the given material.'},
+   {role:'user',content:`${grp.map(x=>sTxt(x,1600)).join('\n')}\n\nWrite ${k} different multiple-choice question${k>1?'s':''} about the ${U()}s above. Difficulty: ${d}. Each has 4 options with exactly one correct. "answer" is the index (0-3) of the correct option. "explanation" says why in one sentence. "slide" is the ${U()} number the question comes from.${out.length?` Do not repeat these questions: ${out.map(q=>q.question).join(' | ').slice(0,600)}`:''}`}],{schema:QSCHEMA(k),max:700});
+  for(const q of r?.questions||[]){
+   if(!q?.question||!Array.isArray(q.options)||q.options.length!==4||!(q.answer>=0&&q.answer<4))continue;
+   const key=q.question.toLowerCase().slice(0,60);if(seen.has(key))continue;seen.add(key);
+   const sl=grp.some(x=>x.n===q.slide)?q.slide:grp[0].n;
+   out.push(shuffleOpts({question:String(q.question),options:q.options.map(String),answer:q.answer,explanation:String(q.explanation||''),slide:sl}));
+   if(out.length>=n)break;
+  }
+ }
+ return out;
+}
+async function localCards(n,prog){
+ const g=groupsOf(S.deck.slides,2800),per=Math.max(2,Math.min(6,Math.ceil(n/g.length))),out=[],seen=new Set();
+ for(let t=0;t<g.length*3&&out.length<n;t++){
+  const grp=g[t%g.length],k=Math.min(per,n-out.length);
+  prog(`Making cards… ${out.length} of ${n}`);
+  const r=await lgen([{role:'system',content:'You make accurate flashcards for university students, using only the given material.'},
+   {role:'user',content:`${grp.map(x=>sTxt(x,1600)).join('\n')}\n\nMake ${k} flashcards about the most important ideas in the ${U()}s above.${out.length?` Do not repeat: ${out.map(c=>c.front).join(' | ').slice(0,500)}.`:''} "front" is a term or short question. "back" is a short answer (one or two sentences). "slide" is the ${U()} number.`}],{schema:CSCHEMA(k),max:600});
+  for(const c of r?.cards||[]){if(!c?.front||!c?.back)continue;const key=c.front.toLowerCase();if(seen.has(key))continue;seen.add(key);
+   out.push({front:String(c.front),back:String(c.back),slide:grp.some(x=>x.n===c.slide)?c.slide:grp[0].n})}
+ }
+ return out.slice(0,n);
+}
+
+/* ---------- file storage (this browser only) ---------- */
+function idb(mode,fn){return new Promise((res,rej)=>{let o;try{o=indexedDB.open('slidestudy',1)}catch(e){return rej(e)}
+ o.onupgradeneeded=()=>o.result.createObjectStore('f');o.onerror=()=>rej(o.error);
+ o.onsuccess=()=>{try{const tx=o.result.transaction('f',mode);const r=fn(tx.objectStore('f'));tx.oncomplete=()=>res(r?.result);tx.onerror=()=>rej(tx.error)}catch(e){rej(e)}}})}
+const keepFile=f=>idb('readwrite',s=>s.put(f,'deck')).catch(()=>{});
+const loadFile=()=>idb('readonly',s=>s.get('deck')).catch(()=>null);
+
+/* ---------- reading files ---------- */
+const loadScript=src=>new Promise((r,j)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=()=>j(new Error('Could not load the PDF reader. Check your connection.'));document.head.append(s)});
+const clean=t=>t.replace(/[ \t\u00a0]+/g,' ').replace(/ ?\n ?/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
+function paras(xml,p,t){const d=typeof xml==='string'?new DOMParser().parseFromString(xml,'application/xml'):xml;
+ return [...d.getElementsByTagName(p)].map(e=>[...e.getElementsByTagName(t)].map(x=>x.textContent).join('')).filter(s=>s.trim()).join('\n')}
+function chunk(text){const ps=text.split(/\n+/).map(s=>s.trim()).filter(Boolean);const out=[];let cur='';
+ for(const p of ps){if(cur&&cur.length+p.length>1800){out.push(cur);cur=''}cur+=(cur?'\n':'')+p}
+ if(cur)out.push(cur);return out.map((t,i)=>({n:i+1,text:t}))}
+async function renderPageJpeg(p,width){const v=p.getViewport({scale:1});const vp=p.getViewport({scale:Math.min(2.5,width/v.width)});
+ const c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);
+ await p.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+ return new Promise(r=>c.toBlob(r,'image/jpeg',.8))}
+
+async function readPDF(file,prog){
+ if(!window.pdfjsLib){prog('Loading the PDF reader…');await loadScript(PDFJS+'pdf.min.js');await loadScript(PDFJS+'pdf.worker.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js'}
+ const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;const slides=[],imgs=[];
+ for(let i=1;i<=pdf.numPages;i++){
+  prog(`Reading page ${i} of ${pdf.numPages}…`);
+  const p=await pdf.getPage(i);const tc=await p.getTextContent();let t='',y=null;
+  for(const it of tc.items){if(!('str' in it))continue;const yy=it.transform[5];
+   if(y!==null&&Math.abs(yy-y)>3)t+='\n';else if(t&&!/\s$/.test(t)&&it.str&&!/^\s/.test(it.str))t+=' ';
+   t+=it.str;y=yy;if(it.hasEOL){t+='\n';y=null}}
+  t=clean(t);slides.push({n:i,text:t});
+  if(t.length<80&&imgs.length<8){try{imgs.push({n:i,blob:await renderPageJpeg(p,1000)})}catch(e){}}
+ }
+ return {kind:'pdf',unit:'page',slides,imgs,pdf};
+}
+
+
+/* PowerPoint: text for the AI, plus a drawing of each slide from its shapes */
+const kid=(el,n)=>{if(el)for(const c of el.children)if(c.tagName===n)return c;return null};
+const xf=el=>{const o=kid(el,'a:off'),e=kid(el,'a:ext');return o&&e?{x:+o.getAttribute('x'),y:+o.getAttribute('y'),cx:+e.getAttribute('cx'),cy:+e.getAttribute('cy')}:null};
+const xfc=el=>{const o=kid(el,'a:chOff'),e=kid(el,'a:chExt');return o&&e?{x:+o.getAttribute('x'),y:+o.getAttribute('y'),cx:+e.getAttribute('cx'),cy:+e.getAttribute('cy')}:null};
+const hex=v=>/^[0-9a-f]{6}$/i.test(v||'')?'#'+v:null;
+const lum=h=>{if(!h)return 1;const n=parseInt(h.slice(1),16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255};
+const MIME={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',bmp:'image/bmp',webp:'image/webp',svg:'image/svg+xml'};
+function resolve(part,t){if(!t)return null;if(t[0]==='/')return t.slice(1);const b=part.split('/').slice(0,-1);
+ for(const s of t.split('/')){if(s==='..')b.pop();else if(s!=='.')b.push(s)}return b.join('/')}
+
+async function readPPTX(file,prog){
+ const z=await JSZip.loadAsync(await file.arrayBuffer());
+ const X=async p=>{const s=p&&await z.file(p)?.async('string');return s?new DOMParser().parseFromString(s,'application/xml'):null};
+ const relsOf=async p=>{const d=await X(p.replace(/([^/]+)$/,'_rels/$1.rels'));const m={};
+  if(d)for(const r of d.getElementsByTagName('Relationship'))if(r.getAttribute('TargetMode')!=='External')m[r.getAttribute('Id')]=resolve(p,r.getAttribute('Target'));return m};
+ const pres=await X('ppt/presentation.xml');
+ const sz=pres?.getElementsByTagName('p:sldSz')[0];const W=+sz?.getAttribute('cx')||12192000,H=+sz?.getAttribute('cy')||6858000;
+ const prel=pres?await relsOf('ppt/presentation.xml'):{};
+ let files=pres?[...pres.getElementsByTagName('p:sldId')].map(e=>prel[e.getAttribute('r:id')]).filter(f=>f&&z.file(f)):[];
+ if(!files.length)files=Object.keys(z.files).filter(f=>/^ppt\/slides\/slide\d+\.xml$/.test(f)).sort((a,b)=>+a.match(/(\d+)\.xml/)[1]-+b.match(/(\d+)\.xml/)[1]);
+ const media={};
+ const pic=async p=>{if(!p)return null;if(!(p in media)){const ext=(p.split('.').pop()||'').toLowerCase(),f=z.file(p);
+  media[p]=f&&MIME[ext]?(b=>({url:URL.createObjectURL(b),blob:b}))(new Blob([await f.async('uint8array')],{type:MIME[ext]})):null}return media[p]};
+ const cache={};
+ const part=async p=>{if(!p)return {d:null,rels:{},ph:{}};if(cache[p])return cache[p];
+  const d=await X(p),o={d,rels:d?await relsOf(p):{},ph:{}};
+  if(d)for(const s of d.getElementsByTagName('p:sp')){const ph=s.getElementsByTagName('p:ph')[0];if(!ph)continue;
+   const x=xf(kid(kid(s,'p:spPr'),'a:xfrm'));if(!x)continue;const t=ph.getAttribute('type')||'body',i=ph.getAttribute('idx');
+   if(i!=null&&!o.ph['i'+i])o.ph['i'+i]=x;if(!o.ph['t'+t])o.ph['t'+t]=x}
+  return cache[p]=o};
+ const relOfType=(o,re)=>Object.values(o.rels).find(t=>re.test(t||''));
+ // theme colours and default text sizes from the first master
+ const firstSlide=await part(files[0]);const lay0=await part(relOfType(firstSlide,/slideLayout/));const mas0=await part(relOfType(lay0,/slideMaster/));
+ const theme={};const th=await X(relOfType(mas0,/theme/));
+ const cs=th?.getElementsByTagName('a:clrScheme')[0];
+ if(cs)for(const c of cs.children){const v=c.getElementsByTagName('a:srgbClr')[0]?.getAttribute('val')||c.getElementsByTagName('a:sysClr')[0]?.getAttribute('lastClr');theme[c.tagName.replace('a:','')]=hex(v)}
+ Object.assign(theme,{tx1:theme.dk1,bg1:theme.lt1,tx2:theme.dk2,bg2:theme.lt2});
+ const col=el=>{if(!el)return null;const s=kid(el,'a:srgbClr');if(s)return hex(s.getAttribute('val'));const c=kid(el,'a:schemeClr');return c?theme[c.getAttribute('val')]||null:null};
+ const dsz=(st,l)=>{const e=mas0.d?.getElementsByTagName(st)[0];const lv=e&&kid(e,`a:lvl${l+1}pPr`);const r=lv&&kid(lv,'a:defRPr');return r?.getAttribute('sz')?+r.getAttribute('sz')/100:null};
+ const TS={title:dsz('p:titleStyle',0)||40,body:[0,1,2,3,4].map(l=>dsz('p:bodyStyle',l)||[26,22,20,18,18][l])};
+ const bgOf=async o=>{const bg=o.d?.getElementsByTagName('p:bg')[0];const pr=bg&&kid(bg,'p:bgPr');if(!pr)return null;
+  const sf=kid(pr,'a:solidFill');if(sf){const c=col(sf);return c?{c}:null}
+  const bf=kid(pr,'a:blipFill');const e=bf?.getElementsByTagName('a:blip')[0]?.getAttribute('r:embed');const m=e&&await pic(o.rels[e]);return m?{url:m.url}:null};
+
+ const slides=[],draw=[];
+ for(const [si,f] of files.entries()){
+  prog(`Reading slide ${si+1} of ${files.length}…`);
+  const sp=await part(f),lay=await part(relOfType(sp,/slideLayout/)),mas=await part(relOfType(lay,/slideMaster/));
+  let text=sp.d?paras(sp.d,'a:p','a:t'):'';
+  const nt=relOfType(sp,/notesSlide/);
+  if(nt){const nd=await X(nt);if(nd){const n=paras(nd,'a:p','a:t').split('\n').filter(s=>!/^\d+$/.test(s.trim())).join('\n');if(n.trim())text+='\nSpeaker notes: '+n}}
+  slides.push({n:si+1,text:clean(text)});
+  const bg=await bgOf(sp)||await bgOf(lay)||await bgOf(mas)||{c:theme.lt1||'#ffffff'};
+  const ink=bg.url?(theme.dk1||'#000'):lum(bg.c)<.5?(theme.lt1||'#fff'):(theme.dk1||'#000');
+  const shapes=[],pics=[];
+  const walk=async(node,tf)=>{for(const c of node.children){const tag=c.tagName;
+   if(tag==='p:grpSp'){const g=kid(kid(c,'p:grpSpPr'),'a:xfrm'),o=g&&xf(g),ch=g&&xfc(g);
+    if(o&&ch&&ch.cx&&ch.cy){const sx=o.cx/ch.cx,sy=o.cy/ch.cy;await walk(c,r=>tf({x:o.x+(r.x-ch.x)*sx,y:o.y+(r.y-ch.y)*sy,cx:r.cx*sx,cy:r.cy*sy}))}else await walk(c,tf)}
+   else if(tag==='p:sp'){
+    const ph=c.getElementsByTagName('p:ph')[0];const type=ph?(ph.getAttribute('type')||'body'):null,idx=ph?.getAttribute('idx');
+    const spPr=kid(c,'p:spPr');let x=xf(kid(spPr,'a:xfrm'));
+    if(!x&&ph)x=lay.ph['i'+idx]||lay.ph['t'+type]||mas.ph['t'+(/title/i.test(type)?'title':'body')]||mas.ph['t'+type];
+    if(!x)continue;
+    const fill=col(kid(spPr,'a:solidFill')),ln=kid(spPr,'a:ln'),line=ln&&!kid(ln,'a:noFill')?col(kid(ln,'a:solidFill')):null;
+    const geom=kid(spPr,'a:prstGeom')?.getAttribute('prst');
+    const isT=/title/i.test(type||'')&&type!=='subTitle';
+    const tb=kid(c,'p:txBody');const ps=[];
+    if(tb)for(const p of tb.children){if(p.tagName!=='a:p')continue;
+     const pPr=kid(p,'a:pPr');const lvl=+(pPr?.getAttribute('lvl')||0);const al={ctr:'center',r:'right',just:'justify'}[pPr?.getAttribute('algn')]||(type==='ctrTitle'||type==='subTitle'?'center':'left');
+     const runs=[];for(const r of p.children){if(r.tagName==='a:br'){runs.push({t:'\n'});continue}if(r.tagName!=='a:r'&&r.tagName!=='a:fld')continue;
+      const rp=kid(r,'a:rPr');runs.push({t:kid(r,'a:t')?.textContent||'',sz:rp?.getAttribute('sz')?+rp.getAttribute('sz')/100:null,b:rp?.getAttribute('b')==='1',i:rp?.getAttribute('i')==='1',u:!!rp?.getAttribute('u')&&rp.getAttribute('u')!=='none',c:col(kid(rp,'a:solidFill'))})}
+     const has=runs.some(r=>r.t.trim());
+     const bc=pPr&&kid(pPr,'a:buChar'),bn=pPr&&kid(pPr,'a:buNone'),ba=pPr&&kid(pPr,'a:buAutoNum');
+     let bu='';if(has&&!bn){if(bc)bu='•–-▪■►✓*o'.includes(bc.getAttribute('char'))?bc.getAttribute('char'):'•';else if(ba)bu='•';else if(ph&&!isT&&type!=='subTitle'&&(type==='body'||type==='obj'))bu='•'}
+     const end=kid(p,'a:endParaRPr')?.getAttribute('sz');
+     const sz=runs.find(r=>r.sz)?.sz||(end?+end/100:null)||(isT?TS.title:ph?(type==='subTitle'?TS.body[0]*.8:TS.body[Math.min(lvl,4)]):18);
+     ps.push({lvl,al,bu,sz,runs});}
+    const anchor=kid(tb,'a:bodyPr')?.getAttribute('anchor')||(isT?'ctr':'t');
+    if(!ps.some(p=>p.runs.some(r=>r.t.trim()))&&!fill&&!line)continue;
+    shapes.push({k:'t',x:tf(x),fill,line,geom,ps,anchor,bold:isT});
+   }
+   else if(tag==='p:pic'){const e=c.getElementsByTagName('a:blip')[0]?.getAttribute('r:embed');const x=xf(kid(kid(c,'p:spPr'),'a:xfrm'));
+    const m=e&&await pic(sp.rels[e]);if(m&&x){shapes.push({k:'p',x:tf(x),url:m.url});pics.push(m.blob)}}
+   else if(tag==='p:graphicFrame'){const x=xf(kid(c,'p:xfrm'));if(!x)continue;const tbl=c.getElementsByTagName('a:tbl')[0];
+    if(tbl)shapes.push({k:'tb',x:tf(x),rows:[...tbl.getElementsByTagName('a:tr')].map(tr=>[...tr.getElementsByTagName('a:tc')].map(tc=>[...tc.getElementsByTagName('a:t')].map(t=>t.textContent).join(' ')))});
+    else shapes.push({k:'c',x:tf(x)})}
+  }};
+  const tree=sp.d?.getElementsByTagName('p:spTree')[0];if(tree)await walk(tree,r=>r);
+  draw.push({bg,ink,shapes,pics});
+ }
+ const imgs=[];for(const [i,s] of slides.entries())if(s.text.length<80&&draw[i].pics[0]&&imgs.length<8)imgs.push({n:i+1,blob:draw[i].pics[0]});
+ return {kind:'pptx',unit:'slide',slides,imgs,W,H,slides2:draw};
+}
+
+async function readDOCX(file){const z=await JSZip.loadAsync(await file.arrayBuffer());const x=await z.file('word/document.xml')?.async('string');
+ if(!x)throw new Error('This Word file could not be read.');return {kind:'doc',unit:'section',slides:chunk(paras(x,'w:p','w:t')),imgs:[]}}
+
+async function openFile(f,keep){
+ if(!f)return;const bar=$('#lbar'),bi=bar.firstElementChild;
+ const prog=s=>{$('#prog').textContent=s;const m=s.match(/(\d+) of (\d+)/);bar.hidden=!s;bi.style.width=m?(m[1]/m[2]*100)+'%':'12%'};
+ $('#err').textContent='';prog('Opening '+f.name+'…');
+ try{
+  const ext=(f.name.split('.').pop()||'').toLowerCase();let r;
+  if(ext==='pdf'||f.type==='application/pdf')r=await readPDF(f,prog);
+  else if(ext==='pptx')r=await readPPTX(f,prog);
+  else if(ext==='docx')r=await readDOCX(f);
+  else if(ext==='txt'||ext==='md')r={kind:'doc',unit:'section',slides:chunk(await f.text()),imgs:[]};
+  else if(ext==='ppt'||ext==='doc')throw new Error(`Old .${ext} files can't be read. Save it as PDF or .${ext}x and open that.`);
+  else throw new Error('Use a PDF, PowerPoint (.pptx), Word (.docx) or text file.');
+  if(!r.slides.length)throw new Error('Nothing was found in this file.');
+  if(r.kind==='pptx')r.slides=r.slides.map((s,i)=>({...s,...r.slides2[i]}));
+  if(R?.kind==='pptx')for(const s of R.slides)for(const sh of s.shapes)if(sh.url)URL.revokeObjectURL(sh.url);
+  R=r;pageImgCache.clear();
+  if(!keep){S={...S,deck:{name:f.name.replace(/\.[^.]+$/,''),unit:r.unit,slides:r.slides.map(s=>({n:s.n,text:s.text}))},cur:1,tab:'tutor',notes:'',chat:[],draft:'',quiz:null,cards:null};keepFile(f)}
+  S.cur=Math.min(Math.max(1,S.cur||1),N());
+  prog('');save();render();
+ }catch(e){prog('');$('#err').textContent=e.message||'That file could not be read.';if(keep){R=null;render()}}
+}
+
+/* ---------- slide viewer ---------- */
+const pct=(v,t)=>(v/t*100).toFixed(3)+'%';
+function ppHTML(s){
+ const Wpt=R.W/12700,fs=pt=>(pt/Wpt*100).toFixed(3)+'cqw';
+ const bg=s.bg.url?`background:center/cover no-repeat url(${s.bg.url})`:`background:${s.bg.c||'#fff'}`;
+ return `<div class="pp" style="${bg};color:${s.ink}">`+s.shapes.map(h=>{
+  const st=`left:${pct(h.x.x,R.W)};top:${pct(h.x.y,R.H)};width:${pct(h.x.cx,R.W)};height:${pct(h.x.cy,R.H)}`;
+  if(h.k==='p')return `<img src="${h.url}" style="${st}" alt="">`;
+  if(h.k==='c')return `<div class="ch" style="${st}">Chart or diagram</div>`;
+  if(h.k==='tb')return `<div style="${st};overflow:hidden"><table>${h.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div>`;
+  const sh=`${h.fill?'background:'+h.fill+';':''}${h.line?'border:.12cqw solid '+h.line+';':''}${h.geom==='ellipse'?'border-radius:50%;':h.geom==='roundRect'?'border-radius:1.5cqw;':''}`;
+  const tc=h.fill?(lum(h.fill)<.5?'#fff':'#000'):'';
+  return `<div class="tx a-${h.anchor}" style="${st};${sh}${tc?'color:'+tc:''}">`+h.ps.map(p=>{
+   const ind=p.lvl*2.6+(p.bu?1.8:0);
+   return `<p style="text-align:${p.al};padding-left:${ind}cqw;font-size:${fs(p.sz)}${h.bold?';font-weight:700':''}">${p.bu?`<span class="bu" style="left:${p.lvl*2.6}cqw">${esc(p.bu)}</span>`:''}${p.runs.map(r=>r.t==='\n'?'\n':`<span style="${r.sz?'font-size:'+fs(r.sz)+';':''}${r.b?'font-weight:700;':''}${r.i?'font-style:italic;':''}${r.u?'text-decoration:underline;':''}${r.c?'color:'+r.c:''}">${esc(r.t)}</span>`).join('')||'&nbsp;'}</p>`}).join('')+'</div>'}).join('')+'</div>';
+}
+
+let drawTok=0,rTask=null;
+async function draw(){
+ const tok=++drawTok,st=$('#stage'),box=$('#sbox');
+ const pad=innerWidth<820?16:48,sw=st.clientWidth-pad,sh=st.clientHeight-pad;if(sw<20||sh<20)return;
+ if(R?.kind==='pdf'){
+  st.className='';box.className='';
+  const pg=await R.pdf.getPage(S.cur);if(tok!==drawTok)return;
+  const v=pg.getViewport({scale:1}),k=Math.min(sw/v.width,sh/v.height),w=Math.floor(v.width*k),h=Math.floor(v.height*k),dpr=window.devicePixelRatio||1;
+  const vp=pg.getViewport({scale:k*dpr});const c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);c.style.width=w+'px';c.style.height=h+'px';
+  try{rTask?.cancel()}catch(e){}
+  rTask=pg.render({canvasContext:c.getContext('2d'),viewport:vp});
+  try{await rTask.promise}catch(e){return}
+  if(tok!==drawTok)return;box.style.width=w+'px';box.style.height=h+'px';box.replaceChildren(c);
+ }else if(R?.kind==='pptx'){
+  st.className='';box.className='';
+  const ra=R.W/R.H,w=Math.floor(Math.min(sw,sh*ra)),h=Math.floor(w/ra);
+  box.style.width=w+'px';box.style.height=h+'px';box.innerHTML=ppHTML(R.slides[S.cur-1]);
+ }else{
+  st.className='doc';box.className='docpage';box.style.width='';box.style.height='';
+  const s=S.deck.slides[S.cur-1];
+  box.innerHTML=`<h4>${esc(cap(U()))} ${S.cur} of ${N()}${R?'':' · open the file again to see the original slides'}</h4>${esc(s?.text||'No text here.')}`;
+  st.scrollTop=0;
+ }
+}
+let thumbObs=null;const TW=104;
+function buildRail(){
+ const el=$('#rail');thumbObs?.disconnect();
+ el.innerHTML=S.deck.slides.map(s=>{
+  let inner;
+  if(R?.kind==='pptx'){inner=`<div style="width:${TW}px;height:${(TW*R.H/R.W).toFixed(1)}px">${ppHTML(R.slides[s.n-1])}</div>`}
+  else if(R?.kind==='pdf')inner=`<canvas width="${TW}" height="${Math.round(TW*.5625)}"></canvas>`;
+  else inner=`<div class="tt">${esc((s.text||'').slice(0,120))}</div>`;
+  return `<button type="button" class="th" data-go="${s.n}" aria-label="${cap(U())} ${s.n}"><span class="f">${inner}</span>${s.n}</button>`}).join('');
+ if(R?.kind==='pdf'){
+  thumbObs=new IntersectionObserver(async es=>{for(const e of es){if(!e.isIntersecting||e.target.dataset.done)continue;e.target.dataset.done=1;
+   try{const p=await R.pdf.getPage(+e.target.dataset.go);const v=p.getViewport({scale:1});const vp=p.getViewport({scale:TW*2/v.width});
+    const c=e.target.querySelector('canvas');c.width=vp.width;c.height=vp.height;await p.render({canvasContext:c.getContext('2d'),viewport:vp}).promise}catch(x){}}},{root:el,rootMargin:'300px 0px'});
+  el.querySelectorAll('.th').forEach(t=>thumbObs.observe(t));
+ }
+}
+function go(n){
+ if(!S.deck||quizOn())return;n=Math.min(Math.max(1,+n||1),N());S.cur=n;save();
+ $('#pgIn').value=n;$('#prev').disabled=n<=1;$('#next').disabled=n>=N();
+ document.querySelectorAll('.th').forEach(t=>{const on=+t.dataset.go===n;t.classList.toggle('on',on);on?t.setAttribute('aria-current','true'):t.removeAttribute('aria-current')});
+ document.querySelector('.th.on')?.scrollIntoView({block:'nearest'});
+ draw();
+ const cx=$('#ctxN');if(cx)cx.textContent=`${cap(U())} ${n}`;
+}
+
+/* ---------- side panel ---------- */
+const TABS=[['tutor','Tutor','chat'],['notes','Notes','notes'],['quiz','Quiz','checks'],['cards','Cards','layers']];
+const quizOn=()=>(S.tab==='quiz'&&!!S.quiz?.qs&&S.quiz.i<S.quiz.qs.length)||(S.tab==='cards'&&!!S.cards&&!S.cards.ended&&S.cards.order.length>0);
+const tabsHTML=()=>{const lk=quizOn();return TABS.map(([k,l,i])=>`<button type="button" role="tab" data-tab="${k}" aria-selected="${S.tab===k}"${lk&&k!==S.tab?' disabled title="Finish or end this first"':''}>${ic(i)}<span>${l}</span></button>`).join('')};
+function applyMode(){const on=quizOn(),was=document.body.classList.contains('quizmode');document.body.classList.toggle('quizmode',on);if(was!==on){$('#tabs').innerHTML=tabsHTML();if(!on)draw()}}
+function render(){
+ const d=S.deck;document.body.classList.toggle('in',!!d);$('#start').hidden=!!d;$('#study').hidden=!d;$('#newBtn').hidden=!d;$('#deck').hidden=!d;
+ if(!d)return;
+ $('#dname').textContent=d.name;$('#pgOf').textContent='/ '+N();
+ for(const [id,t] of [['#prev','Previous'],['#next','Next']])$(id).setAttribute('aria-label',`${t} ${U()}`);
+ $('#pgIn').setAttribute('aria-label',cap(U())+' number');
+ $('#exHere').setAttribute('aria-label',`Explain this ${U()}`);$('#qzHere').setAttribute('aria-label',`Quiz me on this ${U()}`);
+ $('#tabs').innerHTML=tabsHTML();
+ buildRail();go(S.cur);paneRender();
+}
+function paneRender(){const f=$('#foot');f.innerHTML='';f.hidden=true;({notes:vNotes,tutor:vTutor,quiz:vQuiz,cards:vCards})[S.tab]();applyMode()}
+const goLink=n=>n?` <a class="go" href="#go-${esc(n)}" data-go="${esc(n)}">${cap(U())} ${esc(n)}</a>`:'';
+const emptyBox=(icon,title,text,extra='')=>`<div class="empty"><div class="art">${ic(icon)}</div><h2>${title}</h2><p>${text}</p>${extra}</div>`;
+const stat=(id)=>`<span class="stat" id="${id}" role="status"></span>`;
+function setStat(id,t,err){const e=$('#'+id);if(e){e.textContent=t;e.classList.toggle('err',!!err)}}
+
+const SUG=()=>[['bulb',`Explain this ${U()} simply`],['target','Give me a real-world example'],['cap','Teach me this topic step by step'],['help','Ask me a question to test me']];
+const CHIPS=()=>[['bulb',`Explain this ${U()}`],['target','Give an example'],['link','How does this connect?'],['help','Test me'],['notes','What should I memorise?']];
+function vTutor(){
+ const avatar=`<span class="av">${ic('spark')}</span>`;
+ $('#pane').innerHTML=S.chat.length?`<div class="chat" id="chat">${S.chat.map(m=>m.role==='user'
+   ?`<div class="msg u"><div class="bub">${m.at?`<small>${esc(cap(U()))} ${esc(m.at)}</small>`:''}${esc(m.content)}</div></div>`
+   :`<div class="msg">${avatar}<div class="bub md">${md(m.content)}</div></div>`).join('')}</div>`
+  :emptyBox('chat','Ask about what\'s on screen',`I've read all ${N()} ${U()}s and I can see which one you're on. Page through ${innerWidth<820?'above':'on the left'} and ask as you go.`,
+   `<div class="sug">${SUG().map(([i,t])=>`<button type="button" data-chip="${esc(t)}">${ic(i)}${esc(t)}</button>`).join('')}</div>`);
+ const f=$('#foot');f.hidden=false;
+ f.innerHTML=`${S.chat.length?`<div class="chips">${CHIPS().map(([i,t])=>`<button type="button" data-chip="${esc(t)}">${ic(i)}${esc(t)}</button>`).join('')}<button type="button" id="clrChat">${ic('trash')}Clear chat</button></div>`:''}
+ <form class="composer" id="askF"><label for="q" class="sr" hidden>Your question</label><textarea id="q" rows="1" placeholder="Ask anything about your ${U()}s…" aria-label="Your question">${esc(S.draft)}</textarea>
+ <div class="crow"><span class="ctx">${ic('slide')}Asking about <b id="ctxN">${cap(U())} ${S.cur}</b></span><button class="btn pri" type="submit" id="send" aria-label="Send">${ic('send')}</button></div></form>
+ <p id="tstat" role="alert"></p>`;
+ const p=$('#pane');p.scrollTop=S.chat.length?p.scrollHeight:0;
+}
+async function sendChat(q){
+ q=q.trim();if(!q||busy)return;busy=true;
+ if(S.tab!=='tutor'){S.tab='tutor';$('#tabs').innerHTML=tabsHTML()}
+ const at=S.cur;S.chat.push({role:'user',content:q,at});S.draft='';save();vTutor();$('#send').disabled=true;
+ const row=document.createElement('div');row.className='msg';row.innerHTML=`<span class="av">${ic('spark')}</span><div class="bub md"><span class="dots" aria-label="Thinking"><i></i><i></i><i></i></span></div>`;
+ $('#chat').append(row);const a=row.lastElementChild;$('#pane').scrollTop=$('#pane').scrollHeight;
+ try{
+  if(LOCAL){const t=await localChat(x=>{a.innerHTML=md(x)});S.chat.push({role:'assistant',content:t});save();busy=false;if(S.tab==='tutor')vTutor();return}
+  const hist=S.chat.slice(-20).map(m=>({role:m.role,content:m.role==='user'?`(I'm looking at ${cap(U())} ${m.at||'?'}.) ${m.content}`:m.content}));
+  const extra=await curImages();
+  const r=await ask(m=>[{role:'user',content:`${m}\n\nYou are a patient, encouraging tutor sitting beside a university student who is paging through the material above. Each message says which ${U()} they are looking at; "this ${U()}" means that one. Answer from the material and cite ${U()} numbers like (${cap(U())} 3). Use plain language, short paragraphs, examples and analogies, in Markdown. Keep answers focused; don't repeat the whole ${U()} back. If something isn't covered in the material, say so, then help using general knowledge marked "(beyond the slides)". When it helps, end with one short question to check understanding. If the student answers one of your questions, tell them clearly whether they're right and why.`},{role:'assistant',content:`Ready. I'll help you study "${S.deck.name}".`},...hist],
+   {cache:false,onText:({text})=>{a.innerHTML=md(text)}},false,extra);
+  S.chat.push({role:'assistant',content:r.text});save();
+ }catch(e){S.chat.pop();S.draft=q;save();busy=false;vTutor();$('#tstat').textContent=errText(e);return}
+ busy=false;if(S.tab==='tutor')vTutor();
+}
+
+function vNotes(){
+ $('#pane').innerHTML=`<div class="bar"><div class="seg" role="group" aria-label="Detail">${['Brief','Standard','Detailed'].map(x=>`<button type="button" data-detail="${x}" aria-pressed="${x===S.detail}">${x}</button>`).join('')}</div>
+  <button class="btn pri sm" id="mkNotes" type="button">${ic('spark')}${S.notes?'Remake':'Make notes'}</button>
+  ${S.notes?`<button class="btn sm ic" id="cpNotes" type="button" aria-label="Copy notes">${ic('copy')}</button>`:''}${stat('nstat')}</div>
+  <div class="md" id="notes">${S.notes?md(S.notes):emptyBox('notes','Notes for the whole deck',`Key ideas, terms to know and likely exam points from all ${N()} ${U()}s. Tap any ${U()} number in the notes to jump to it.`)}</div>`;
+}
+async function mkNotes(){
+ if(busy)return;busy=true;$('#mkNotes').disabled=true;setStat('nstat','Reading your '+U()+'s…');
+ const len={Brief:'Keep it short.',Standard:'Thorough but readable.',Detailed:'Be detailed and cover every topic.'}[S.detail];
+ try{
+  if(LOCAL){S.notes=await localNotes(x=>{$('#notes').innerHTML=md(x)},t=>setStat('nstat',t));save();throw 0}
+  const r=await ask(m=>`${m}\n\nYou are a study assistant. Write study notes in Markdown from the material above. ${len}
+Sections:
+## Big picture
+3–5 sentences on what this is about and why it matters.
+## Key ideas
+For each main topic: a ### heading, a plain-language explanation, and where it comes from, written like (${cap(U())} 4).
+## Terms to know
+A list: **term** — short definition (${cap(U())} n).
+## Likely exam points
+5–8 bullets.
+## Worth checking
+Anything unclear, incomplete or easy to confuse.
+Base everything on the material; mark outside knowledge "(beyond the slides)". Start directly with the first heading.`,
+  {modelTier:'default',onText:({text})=>{$('#notes').innerHTML=md(text);setStat('nstat','Writing…')}});
+  S.notes=r.text;save();
+ }catch(e){if(e!==0)setStat('nstat',errText(e),1)}
+ busy=false;if(S.tab==='notes'&&S.notes)vNotes();else{const b=$('#mkNotes');if(b)b.disabled=false}
+}
+
+function ringSVG(right,n){const r=50,c=2*Math.PI*r,p=n?right/n:0;
+ return `<svg class="ring" viewBox="0 0 120 120" role="img" aria-label="${right} of ${n} correct"><circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--surface2)" stroke-width="12"/><circle cx="60" cy="60" r="${r}" fill="none" stroke="${p>=.7?'var(--ok)':p>=.4?'var(--acc)':'var(--bad)'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(c*p).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 60 60)"/><text x="60" y="58" text-anchor="middle" font-size="26" font-weight="800" fill="var(--ink)" font-family="Plus Jakarta Sans,sans-serif">${right}/${n}</text><text x="60" y="80" text-anchor="middle" font-size="12" fill="var(--mute)" font-family="Plus Jakarta Sans,sans-serif">${Math.round(p*100)}%</text></svg>`}
+function quizSetup(z){return `<div class="card" style="margin-bottom:16px"><div class="fields">
+  <label>Questions<select id="qn">${[5,10,15].map(n=>`<option${(z?.n||5)==n?' selected':''}>${n}</option>`).join('')}</select></label>
+  <label>Level<select id="qd">${['Mixed','Easy','Hard'].map(x=>`<option${(z?.d||'Mixed')===x?' selected':''}>${x}</option>`).join('')}</select></label>
+  <label>${cap(U())}s<input type="text" id="qr" placeholder="All" value="${esc(z?.range||'')}"></label></div>
+  <div class="bar" style="margin:0"><button class="btn pri" id="mkQuiz" type="button">${ic('spark')}${z?.qs?'New quiz':'Start quiz'}</button>${stat('qstat')}</div>
+  <p class="mute sm-t" style="margin:10px 0 0">Leave ${U()}s blank for everything, or type a range like 3-10.</p></div>`}
+function vQuiz(){
+ queueMicrotask(applyMode);
+ const z=S.quiz,p=$('#pane');
+ if(!z?.qs){p.innerHTML=emptyBox('checks','Test yourself','Multiple-choice questions from your own slides, with an explanation after every answer.')+quizSetup(z);return}
+ const n=z.qs.length,done=z.picks.filter(x=>x!=null).length,right=z.qs.filter((q,i)=>z.picks[i]===q.answer).length;
+ if(z.i>=n){
+  const wrong=z.qs.map((q,i)=>({q,i})).filter(o=>z.picks[o.i]!==o.q.answer);
+  p.innerHTML=`<div class="result">${ringSVG(right,n)}<h2 style="font-size:20px">${right===n?'Perfect score!':right/n>=.7?'Good work':'Keep practising'}</h2>
+   <p class="mute" style="margin:6px 0 0">${wrong.length?`Review the ${wrong.length} you missed below.`:'You got every question right.'}</p></div>
+   ${wrong.length?`<ul class="review">${wrong.map(o=>`<li><b>${esc(o.q.question)}</b><div style="margin:6px 0">${ic('check','style="width:16px;height:16px;color:var(--ok);vertical-align:-3px"')} ${esc(o.q.options[o.q.answer])}</div><div class="mute">${esc(o.q.explanation)}${goLink(o.q.slide)}</div><button class="btn sm" type="button" data-why="${o.i}" style="margin-top:10px">${ic('chat')}Ask the tutor</button></li>`).join('')}</ul>
+   <button class="btn pri" type="button" id="retry" style="width:100%;margin-bottom:16px">${ic('again')}Retry the ones I missed</button>`:''}`+quizSetup(z);return}
+ const q=z.qs[z.i],pk=z.picks[z.i];
+ p.innerHTML=`<div class="lockbar" role="status">${ic('lock')}<span>Slides are hidden until you finish</span><button class="btn sm" type="button" id="endQ">End quiz</button></div><div class="qhead"><span>Question ${z.i+1} of ${n}</span><span>${right} correct</span></div><div class="meter"><i style="width:${done/n*100}%"></i></div>
+  <p class="qtext">${esc(q.question)}</p>
+  <div class="opts">${q.options.map((o,i)=>{const c=pk==null?'':i===q.answer?'right':i===pk?'wrong':'';
+   return `<button type="button" data-op="${i}" ${pk!=null?'disabled':''} class="${c}"><span class="l">${'ABCDEF'[i]}</span><span>${esc(o)}</span>${c?`<span class="tag">${ic(c==='right'?'check':'x')}</span>`:''}</button>`}).join('')}</div>
+  ${pk!=null?`<div class="expl"><b class="${pk===q.answer?'ok':'no'}">${pk===q.answer?'Correct.':'Not quite.'}</b> ${esc(q.explanation)}${q.slide?` <span class="mute">(${cap(U())} ${esc(q.slide)})</span>`:''}</div>
+  <button class="btn pri" type="button" id="nextQ" style="width:100%;margin-top:14px">${z.i+1<n?'Next question':'See results'}${ic('right')}</button>`:''}`;
+}
+async function mkQuiz(){
+ if(busy)return;busy=true;const n=+$('#qn').value,d=$('#qd').value,range=$('#qr').value.trim();
+ $('#mkQuiz').disabled=true;setStat('qstat','Writing questions…');
+ const focus=range?`Only use ${U()}s ${range}.`:'Cover the whole material evenly.';
+ try{
+  if(LOCAL){const qs=await localQuiz(n,d,range,t=>setStat('qstat',t));if(!qs.length)throw new Error('No questions came back. Try again.');S.quiz={qs,i:0,picks:[],n,d,range};save();busy=false;if(S.tab==='quiz')vQuiz();return}
+  const r=await ask(m=>`${m}\n\nWrite a ${n}-question multiple-choice quiz from the material above to help a university student study. ${focus} Difficulty: ${d}. Test understanding, not just recall; mix definitions, applications and "which is true" questions. Each question has exactly 4 options and one correct answer; make wrong options plausible and vary the correct position.
+Return JSON only: {"questions":[{"question":"...","options":["...","...","...","..."],"answer":0,"explanation":"why, in 1-2 sentences","slide":3}]} where answer is the 0-based index of the correct option and slide is the ${U()} number it comes from.`,{modelTier:'default'},true);
+  const qs=(r?.questions||[]).filter(q=>q&&q.question&&Array.isArray(q.options)&&q.options.length>=2&&Number.isInteger(q.answer)&&q.answer>=0&&q.answer<q.options.length)
+   .map(q=>({question:String(q.question),options:q.options.map(String),answer:q.answer,explanation:String(q.explanation||''),slide:Number.isInteger(+q.slide)&&+q.slide>0?+q.slide:''}));
+  if(!qs.length)throw new Error('No questions came back. Try again.');
+  S.quiz={qs,i:0,picks:[],n,d,range};save();
+ }catch(e){busy=false;$('#mkQuiz').disabled=false;setStat('qstat',errText(e),1);return}
+ busy=false;if(S.tab==='quiz')vQuiz();
+}
+
+function cardSetup(c){return `<div class="bar"><label class="mute sm-t" style="display:flex;gap:6px;align-items:center;font-weight:700">Cards<select id="cn">${[15,25,40].map(n=>`<option${(c?.n||25)==n?' selected':''}>${n}</option>`).join('')}</select></label>
+  <button class="btn ${c?'sm':'pri'}" id="mkCards" type="button">${ic('spark')}${c?'New set':'Make flashcards'}</button>${c?`<button class="btn sm ic" type="button" id="shuf" aria-label="Shuffle">${ic('shuffle')}</button><button class="btn sm ic" type="button" id="restart" aria-label="Start over">${ic('again')}</button>`:''}${stat('cstat')}</div>`}
+function vCards(){
+ queueMicrotask(applyMode);
+ const c=S.cards,p=$('#pane');
+ if(!c){p.innerHTML=emptyBox('layers','Flashcards','A term or question on the front, the answer on the back. Mark the ones you know and the rest come back.')+`<div style="display:flex;justify-content:center">${cardSetup(c)}</div>`;return}
+ const known=c.known.length,tot=c.list.length;
+ if(!c.order.length||c.ended){const all=known===tot;p.innerHTML=cardSetup(c)+`<div class="result">${ringSVG(known,tot)}<h2 style="font-size:20px">${all?'You know every card':'Session ended'}</h2><p class="mute">${all?'Go through them again or make a new set.':`You marked ${known} of ${tot} as known. Go through them again to practise the rest.`}</p><button class="btn pri" type="button" id="restart">${ic('again')}Go through again</button></div>`;return}
+ const card=c.list[c.order[0]];
+ p.innerHTML=`<div class="lockbar" role="status">${ic('lock')}<span>Slides are hidden while you practise</span><button class="btn sm" type="button" id="endC">End</button></div>`+cardSetup(c)+`<div class="qhead"><span>${known} of ${tot} known</span><span>${c.order.length} left</span></div><div class="meter"><i style="width:${known/tot*100}%"></i></div>
+  <div class="fc${c.flip?' flip':''}" id="fc" tabindex="0" role="button" aria-label="Flip card" aria-pressed="${!!c.flip}"><div class="in">
+   <div class="face front"><small>Question · tap to flip</small><div>${esc(card.front)}</div></div>
+   <div class="face back"><small>Answer</small><div>${esc(card.back)}${card.slide?`<div style="font-size:14px;margin-top:12px;opacity:.85">${cap(U())} ${esc(card.slide)}</div>`:''}</div></div></div></div>
+  <div class="cbtn"><button class="btn" type="button" id="again">${ic('again')}Again</button><button class="btn okb" type="button" id="got">${ic('check')}Got it</button></div>
+  <p class="kbd">Space flips · 1 again · 2 got it</p>`;
+}
+async function mkCards(){
+ if(busy)return;busy=true;const n=+$('#cn').value;$('#mkCards').disabled=true;setStat('cstat','Making cards…');
+ try{
+  if(LOCAL){const list=await localCards(n,t=>setStat('cstat',t));if(!list.length)throw new Error('No cards came back. Try again.');S.cards={list,order:list.map((_,i)=>i),known:[],flip:false,n};save();busy=false;if(S.tab==='cards')vCards();return}
+  const r=await ask(m=>`${m}\n\nMake ${n} flashcards from the material above for a university student to memorise. Cover the most important terms, facts, formulas, processes and comparisons across the whole material. Front: a term or short question. Back: a concise answer, at most 2 sentences.
+Return JSON only: {"cards":[{"front":"...","back":"...","slide":3}]} where slide is the ${U()} number.`,{modelTier:'default'},true);
+  const list=(r?.cards||[]).filter(x=>x&&x.front&&x.back).map(x=>({front:String(x.front),back:String(x.back),slide:Number.isInteger(+x.slide)&&+x.slide>0?+x.slide:''}));
+  if(!list.length)throw new Error('No cards came back. Try again.');
+  S.cards={list,order:list.map((_,i)=>i),known:[],flip:false,n};save();
+ }catch(e){busy=false;$('#mkCards').disabled=false;setStat('cstat',errText(e),1);return}
+ busy=false;if(S.tab==='cards')vCards();
+}
+function cardMove(got){const c=S.cards;if(!c?.order.length)return;const k=c.order.shift();if(got)c.known.push(k);else c.order.push(k);c.flip=false;save();vCards()}
+function flip(){if(!S.cards)return;S.cards.flip=!S.cards.flip;const f=$('#fc');f?.classList.toggle('flip',S.cards.flip);f?.setAttribute('aria-pressed',S.cards.flip);save()}
+
+/* ---------- events ---------- */
+const drop=$('#drop'),fi=$('#file');
+fi.addEventListener('change',()=>{openFile(fi.files[0]);fi.value=''});
+drop.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fi.click()}});
+for(const t of['dragenter','dragover'])drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')});
+for(const t of['dragleave','drop'])drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over')});
+drop.addEventListener('drop',e=>openFile(e.dataTransfer.files[0]));
+$('#newBtn').addEventListener('click',()=>{if(busy)return;S.deck=null;R=null;save();render()});
+$('#prev').addEventListener('click',()=>go(S.cur-1));
+$('#clink').href=CLAUDE_URL;
+$('#mchip').addEventListener('click',async()=>{if(busy)return;const old=getModel()?.id;const id=await openPicker();if(id&&id!==old&&engine){try{await engine.unload()}catch(e){}engine=null;engineId=null}});
+$('#mcancel').addEventListener('click',()=>closePicker(null));
+$('#mgo').addEventListener('click',()=>closePicker($('#picker input:checked')?.value));
+$('#picker').addEventListener('keydown',e=>{if(e.key==='Escape')closePicker(null)});
+$('#next').addEventListener('click',()=>go(S.cur+1));
+$('#pgIn').addEventListener('change',e=>go(e.target.value));
+$('#exHere').addEventListener('click',()=>sendChat(`Explain this ${U()} to me simply, with an example.`));
+$('#qzHere').addEventListener('click',()=>{if(busy)return;S.tab='quiz';S.quiz=S.quiz?{...S.quiz,qs:null}:null;$('#tabs').innerHTML=tabsHTML();paneRender();$('#qr').value=String(S.cur);$('#qn').value='5';mkQuiz()});
+$('#hideSl').addEventListener('click',e=>{const b=e.currentTarget,v=$('.viewer'),m=v.classList.toggle('min');b.innerHTML=ic(m?'down':'up');b.setAttribute('aria-label',m?'Show slide':'Hide slide');b.setAttribute('aria-expanded',!m);if(!m)draw()});
+{let x0=null,y0=0;const st=$('#stage');
+ st.addEventListener('touchstart',e=>{if(e.touches.length===1){x0=e.touches[0].clientX;y0=e.touches[0].clientY}else x0=null},{passive:true});
+ st.addEventListener('touchend',e=>{if(x0===null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)go(S.cur+(dx<0?1:-1))},{passive:true});}
+
+document.addEventListener('click',e=>{
+ const a=e.target.closest('[data-go]');if(a){e.preventDefault();go(a.dataset.go);if(innerWidth<820&&$('.viewer').classList.contains('min'))$('#hideSl').click();return}
+ if(e.target.closest('#fc')){flip();return}
+ const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.tab){if(t.disabled)return;S.tab=t.dataset.tab;save();$('#tabs').innerHTML=tabsHTML();paneRender();return}
+ if(t.dataset.detail){S.detail=t.dataset.detail;save();document.querySelectorAll('[data-detail]').forEach(b=>b.setAttribute('aria-pressed',b===t));return}
+ if(t.dataset.chip){const c=t.dataset.chip;if(/test me/i.test(c))sendChat(`Ask me one question to test my understanding of this ${U()}.`);else if(/connect/.test(c))sendChat(`How does this ${U()} connect to the rest of the material?`);else if(/^Give/.test(c))sendChat(`Give me a real-world example for this ${U()}.`);else sendChat(c);return}
+ if(t.dataset.why){const i=+t.dataset.why,q=S.quiz.qs[i];if(q.slide)go(q.slide);sendChat(`I got this quiz question wrong: "${q.question}" ${S.quiz.picks[i]==null?"I didn't answer it":`I chose "${q.options[S.quiz.picks[i]]}"`} and the answer is "${q.options[q.answer]}". Help me understand why.`);return}
+ if(t.dataset.op!=null){S.quiz.picks[S.quiz.i]=+t.dataset.op;save();vQuiz();$('#nextQ')?.focus();return}
+ switch(t.id){
+  case 'mkNotes':mkNotes();break;
+  case 'cpNotes':try{navigator.clipboard.writeText(S.notes).then(()=>{t.innerHTML=ic('check');t.setAttribute('aria-label','Copied')},()=>setStat('nstat','Copy failed',1))}catch(x){setStat('nstat','Copy failed',1)}break;
+  case 'clrChat':S.chat=[];save();vTutor();break;
+  case 'mkQuiz':mkQuiz();break;
+  case 'nextQ':S.quiz.i++;save();vQuiz();break;
+  case 'endC':S.cards.ended=true;S.cards.flip=false;save();vCards();break;
+  case 'endQ':S.quiz.i=S.quiz.qs.length;save();vQuiz();break;
+  case 'retry':{const z=S.quiz,qs=z.qs.filter((q,i)=>z.picks[i]!==q.answer);S.quiz={...z,qs:shuffle(qs),i:0,picks:[]};save();vQuiz();break}
+  case 'mkCards':mkCards();break;
+  case 'shuf':S.cards.ended=false;S.cards.order=shuffle(S.cards.order);S.cards.flip=false;save();vCards();break;
+  case 'restart':S.cards={...S.cards,order:shuffle(S.cards.list.map((_,i)=>i)),known:[],flip:false,ended:false};save();vCards();break;
+  case 'again':cardMove(false);break;
+  case 'got':cardMove(true);break;
+ }
+});
+document.addEventListener('input',e=>{if(e.target.id==='q'){S.draft=e.target.value;e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,160)+'px'}});
+document.addEventListener('submit',e=>{if(e.target.id==='askF'){e.preventDefault();sendChat($('#q').value)}});
+document.addEventListener('keydown',e=>{
+ if(e.target.id==='q'){if(e.key!=='Enter'||e.shiftKey||e.ctrlKey||e.metaKey||e.altKey)return;e.preventDefault();if(e.isComposing||e.keyCode===229||e.repeat)return;sendChat(e.target.value);return}
+ if(e.target.id==='fc'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();flip();return}
+ if(!S.deck||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(S.cur-1)}
+ else if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(S.cur+1)}
+ else if(S.tab==='cards'&&S.cards?.order.length&&!S.cards.ended){if(e.key===' '){e.preventDefault();flip()}else if(e.key==='1')cardMove(false);else if(e.key==='2')cardMove(true)}
+});
+/* resizable split */
+{const g=$('#gut'),setW=w=>{w=Math.round(Math.min(Math.max(360,w),innerWidth-460));document.documentElement.style.setProperty('--side',w+'px');return w};
+ try{const w=+localStorage.getItem('slidestudy.side');if(w)setW(w)}catch(e){}
+ g.addEventListener('pointerdown',e=>{g.setPointerCapture(e.pointerId);g.classList.add('drag');
+  g.onpointermove=ev=>setW(innerWidth-ev.clientX-18);
+  g.onpointerup=ev=>{g.onpointermove=null;g.classList.remove('drag');try{localStorage.setItem('slidestudy.side',setW(innerWidth-ev.clientX-18))}catch(x){}}});
+ g.addEventListener('keydown',e=>{const cur=parseInt(getComputedStyle(document.documentElement).getPropertyValue('--side'))||460;
+  if(e.key==='ArrowLeft'){e.preventDefault();setW(cur+30)}else if(e.key==='ArrowRight'){e.preventDefault();setW(cur-30)}});}
+let raf=0;const stageObs=new ResizeObserver(()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{if(S.deck)draw()})});stageObs.observe($('#stage'));
+
+{const o=$('#other');o.innerHTML=LOCAL?`Have a Claude account? <a href="${CLAUDE_URL}" target="_blank" rel="noopener">Use the Claude version</a> for smarter answers.`:`No Claude account? <a href="${FREE_URL}" target="_blank" rel="noopener">Use the free version</a> that runs on your device.`;o.querySelector('a').style.color='var(--pri)';o.addEventListener('click',e=>e.stopPropagation())}
+if(LOCAL){modelChip();const f=document.querySelector('.flist li:last-child');if(f)f.innerHTML=`<span class="tile">${ic('lock')}</span><div><b>Free, private, no limits</b><span>The AI runs on your own device. Nothing is uploaded and no account is needed.</span></div>`;
+ const pl=$('.pill');if(pl)pl.innerHTML=ic('spark')+'Free AI · runs on your device'}
+async function boot(d){
+ if(d&&d.deck)S={...S,...d};
+ else{try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&x.deck)S={...S,...x}}catch(e){}}
+ if(S.tab&&!['tutor','notes','quiz','cards'].includes(S.tab))S.tab='tutor';
+ render();
+ if(S.deck){const f=await loadFile();if(f&&S.deck&&f.name.replace(/\.[^.]+$/,'')===S.deck.name)openFile(f,true)}
+}
+hot?.ready?hot.ready(boot):boot(hot?.data??{});
+}
+</script>
+</body></html>
