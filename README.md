@@ -18,3 +18,7 @@ Files are read in the browser and kept in that browser only. In the free version
 ## Hosting
 
 GitHub Pages, from the `main` branch, root folder. Everything is in `index.html`.
+
+## Also in this repository
+
+`trading-bot/` holds a separate Python crypto trading bot; see [trading-bot/README.md](trading-bot/README.md). It is not part of the Slide study app.

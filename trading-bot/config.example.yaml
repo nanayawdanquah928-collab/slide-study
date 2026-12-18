@@ -1,0 +1,22 @@
+# Copy to config.yaml and edit. `python -m bot` reads config.yaml, else this file.
+
+exchange: binance          # any ccxt exchange id: binance, kraken, coinbase, bybit, okx, ...
+symbol: BTC/USDT           # BASE/QUOTE
+timeframe: 1h              # candle size: 1m, 5m, 15m, 1h, 4h, 1d
+
+strategy:
+  fast: 20                 # short moving average, in candles
+  slow: 50                 # long moving average, in candles
+
+risk:
+  trade_fraction: 0.95     # share of your QUOTE balance (e.g. USDT) spent on each buy
+  max_order_quote: 100     # hard cap per buy, in QUOTE currency, in paper and live mode
+  stop_loss_pct: 0.05      # sell if price falls 5% below entry; 0 turns it off
+
+fee_rate: 0.001            # 0.1% per trade, used by backtest and paper mode
+
+paper:
+  starting_cash: 1000      # QUOTE currency the paper account starts with
+
+live:
+  sandbox: true            # use the exchange's testnet when it has one; set false for real money
