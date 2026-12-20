@@ -2,12 +2,13 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light only">
 <title>Slide study</title>
 <meta name="claude:search" content="A study app that opens lecture slides (PDF, PowerPoint or Word) next to an AI tutor: side by side on a computer, slide above the assistant on a phone. Students page through slides, ask about the one on screen, generate study notes, take multiple-choice quizzes, review flip flashcards and have the AI build 3D models they can spin and take apart. Apple-style Liquid Glass design: frosted translucent toolbars and panels over a soft teal gradient, with opaque slides and cards, like a native iPad or Mac study app.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;
+:root{color-scheme:light;
  /* ground and surfaces: grey page, white cards; dark = base vs elevated */
  --bg:light-dark(#f2f2f7,#131316);--bg2:light-dark(#e7e9ee,#0b0b0d);
  --surface:light-dark(#fff,#1d1d20);--surface2:light-dark(#f4f4f7,#26262a);--stage:light-dark(#e9ebef,#0f0f12);
@@ -36,7 +37,7 @@
  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",Inter,"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
  --ease:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.32,.72,0,1);
  --r:var(--r-card);--side:460px;--t:200ms var(--ease);--hd:60px}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
@@ -157,6 +158,9 @@ body.noai-on #study,body.noai-on #start{height:calc(100% - var(--hd) - 42px)}
 #sbox{background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 2px 6px rgba(0,0,0,.06),0 16px 40px rgba(0,0,0,.14);color:#111}
 #sbox canvas{display:block}
 #sbox.docpage{border-radius:14px;width:min(100%,760px);padding:44px 52px;font:17px/1.7 Georgia,serif;white-space:pre-wrap;color:#1d2a29}
+.reopen{display:flex;gap:16px;align-items:flex-start;margin:-8px -12px 28px;padding:18px;border-radius:16px;background:#e9f6f4;font:15px/1.5 var(--font);white-space:normal;color:#1d1d1f}
+.reopen .up{width:44px;height:44px;flex:none;margin:0}.reopen .up svg{width:22px;height:22px}
+.reopen b{display:block;font-size:17px;margin-bottom:4px}.reopen p{margin:0 0 12px;color:#3a3a3f}.reopen .stat{display:block;margin-top:8px}
 .docpage h4{font:600 13px var(--font);color:#0f766e;margin:0 0 14px}
 .gut{cursor:col-resize;position:relative;touch-action:none}
 .gut::after{content:"";position:absolute;left:4px;right:4px;top:calc(50% - 24px);height:48px;border-radius:4px;background:var(--fill);transition:background var(--t)}
@@ -460,6 +464,7 @@ body.quizmode .side{width:min(100%,760px);justify-self:center}
   <div id="pane" role="tabpanel"></div>
   <div id="foot"></div>
  </section>
+<input type="file" id="file2" accept=".pdf,.pptx,.docx,.txt,.md,application/pdf" hidden aria-hidden="true">
 </main>
 
 <div class="modal" id="picker" hidden role="dialog" aria-modal="true" aria-labelledby="ptitle"><div class="mbox glass glass-text">
@@ -883,7 +888,7 @@ async function draw(){
  }else{
   st.className='doc';box.className='docpage';box.style.width='';box.style.height='';
   const s=S.deck.slides[S.cur-1];
-  box.innerHTML=`<h4>${esc(cap(U()))} ${S.cur} of ${N()}${R?'':' · open the file again to see the original slides'}</h4>${esc(s?.text||'No text here.')}`;
+  box.innerHTML=(R?'':`<div class="reopen" role="status"><span class="up">${ic('file')}</span><div><b>Your slides aren't loaded here</b><p>This view can't reach the file you opened before, so only its text is showing. Open the same file again to see the real ${U()}s. Your chat, notes and quizzes stay.</p><button class="btn pri" type="button" id="reopen">${ic('upload')}Open your file again</button><span class="stat err" id="reerr"></span></div></div>`)+`<h4>${esc(cap(U()))} ${S.cur} of ${N()}</h4>${esc(s?.text||'No text here.')}`;
   st.scrollTop=0;
  }
 }
@@ -1232,6 +1237,8 @@ function m3Full(on){const c=$('#m3');if(!c)return;on=on??!c.classList.contains('
 /* ---------- events ---------- */
 const drop=$('#drop'),fi=$('#file');
 fi.addEventListener('change',()=>{openFile(fi.files[0]);fi.value=''});
+$('#file2').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const same=S.deck&&f.name.replace(/\.[^.]+$/,'')===S.deck.name;const b=$('#reopen');if(b){b.disabled=true;b.textContent='Opening…'}
+ await openFile(f,same);if(same&&R)keepFile(f);else if(same){const er=$('#reerr');if(er)er.textContent=$('#err').textContent||'That file could not be read.'}});
 drop.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fi.click()}});
 for(const t of['dragenter','dragover'])drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')});
 for(const t of['dragleave','drop'])drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over')});
@@ -1270,6 +1277,7 @@ document.addEventListener('click',e=>{
   case 'm3exp':S.model.exploded=!S.model.exploded;save();t.setAttribute('aria-pressed',S.model.exploded);break;
   case 'm3reset':M3V?.reset();break;
   case 'm3full':m3Full();break;
+  case 'reopen':$('#file2').click();break;
   case 'mkNotes':mkNotes();break;
   case 'cpNotes':try{navigator.clipboard.writeText(S.notes).then(()=>{t.innerHTML=ic('check');t.setAttribute('aria-label','Copied')},()=>setStat('nstat','Copy failed',1))}catch(x){setStat('nstat','Copy failed',1)}break;
   case 'clrChat':S.chat=[];save();vTutor();break;
