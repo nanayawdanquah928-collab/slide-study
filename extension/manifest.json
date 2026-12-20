@@ -1,14 +1,32 @@
 {
   "manifest_version": 3,
   "name": "Slide study",
-  "version": "1.0.0",
-  "description": "Study your lecture slides with an AI tutor, in your browser's side panel.",
-  "icons": { "16": "icon16.png", "32": "icon32.png", "48": "icon48.png", "128": "icon128.png" },
+  "version": "1.1.0",
+  "description": "An AI tutor in your browser's side panel that reads the PDF you have open and follows the page you're on.",
+  "icons": {
+    "16": "icon16.png",
+    "32": "icon32.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
   "action": {
     "default_title": "Open Slide study",
-    "default_icon": { "16": "icon16.png", "32": "icon32.png" }
+    "default_icon": {
+      "16": "icon16.png",
+      "32": "icon32.png"
+    }
   },
-  "side_panel": { "default_path": "panel.html" },
-  "background": { "service_worker": "background.js" },
-  "permissions": ["sidePanel", "contextMenus"]
+  "side_panel": {
+    "default_path": "panel.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "sidePanel",
+    "contextMenus"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ]
 }

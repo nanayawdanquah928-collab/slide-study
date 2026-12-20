@@ -252,6 +252,21 @@ body.quizmode .viewer,body.quizmode .gut{display:none}
 body.quizmode .side{width:min(100%,760px);justify-self:center}
 .lockbar{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;margin-bottom:16px;border-radius:12px;background:var(--acc-soft);border:1px solid #f3dfa6;font-size:14px;font-weight:500}
 .lockbar svg{color:var(--acc);width:18px;height:18px}.lockbar .btn{margin-left:auto}
+/* extension side panel: tutor only */
+#pwait,.pbar{display:none}
+body.panel .hero>div:first-child,body.panel .steps,body.panel .drop>:not(#pwait):not(#lbar):not(#prog):not(#err):not(#file){display:none}
+body.panel .hero{grid-template-columns:minmax(0,1fr);padding:18px 14px}
+body.panel #pwait{display:grid;justify-items:center;gap:8px}
+body.panel #pwait h2{margin:4px 0 0;font-size:20px}body.panel #pwait p{margin:0;color:var(--mute);font-size:14px}
+body.panel .viewer,body.panel .gut,body.panel #wake,body.panel .snooze,body.panel #newBtn{display:none!important}
+body.panel #study{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;padding:0}
+body.panel .side{border-radius:0;border:0;box-shadow:none;width:auto!important}
+body.panel .pbar{display:flex;align-items:center;gap:4px;padding:6px 10px 6px 6px;border-bottom:1px solid var(--line);background:var(--surface2);flex:none;font-size:14px}
+.pbar .pnum{font-weight:600;font-variant-numeric:tabular-nums;padding:0 4px;white-space:nowrap}
+.pst{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);min-width:0}
+.pst span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pst i{width:8px;height:8px;border-radius:50%;background:var(--mute3);flex:none}
+.pst.on i{background:#16a34a}.pst.bad i{background:#d97706}
 /* sleeping tutor */
 .sidehd{display:flex;align-items:stretch;border-bottom:1px solid var(--line);flex:none}
 .sidehd .tabs{flex:1;min-width:0;border-bottom:0}
@@ -373,6 +388,7 @@ body.asleep .gut,body.asleep .side{display:none}
     <h2>Drop your slides here</h2>
     <span class="mute sm-t">or <b style="color:var(--pri)">browse your files</b></span>
     <span class="types"><span>PDF</span><span>PowerPoint</span><span>Word</span><span>Text</span></span>
+    <div id="pwait"><span class="up"><svg class="i" data-i="file"></svg></span><h2>Open a PDF in this window</h2><p id="pwmsg">Open your lecture PDF in a tab. I'll read it and follow the page you're on.</p></div>
     <div class="loadbar" id="lbar" hidden><i></i></div>
     <p id="prog" aria-live="polite"></p><p id="err" role="alert"></p>
     <p class="mute sm-t" id="other" style="margin:4px 0 0"></p>
@@ -408,6 +424,7 @@ body.asleep .gut,body.asleep .side{display:none}
  </section>
  <div class="gut" id="gut" role="separator" aria-orientation="vertical" aria-label="Resize panels" tabindex="0"></div>
  <section class="side" aria-label="Study assistant">
+  <div class="pbar" id="pbar"><button class="btn ghost ic sm" type="button" data-pstep="-1" aria-label="Previous page"><svg class="i" data-i="left"></svg></button><span class="pnum" id="pnum"></span><button class="btn ghost ic sm" type="button" data-pstep="1" aria-label="Next page"><svg class="i" data-i="right"></svg></button><span class="pst" id="pst" role="status"><i></i><span></span></span></div>
   <div class="sidehd"><div class="tabs" role="tablist" id="tabs"></div><button class="btn ghost ic snooze" type="button" id="sleep" aria-label="Hide the tutor" title="Hide the tutor (it sleeps until you tap it)"><svg class="i" data-i="moon"></svg></button></div>
   <div class="aibar" id="aibar" hidden role="status"><span></span><div class="loadbar"><i></i></div></div>
   <div id="pane" role="tabpanel"></div>
@@ -883,6 +900,7 @@ function go(n){
  document.querySelector('.th.on')?.scrollIntoView({block:'nearest'});
  draw();
  const cx=$('#ctxN');if(cx)cx.textContent=`${cap(U())} ${n}`;
+ pbar();
 }
 
 /* ---------- side panel ---------- */
@@ -894,7 +912,7 @@ function applyMode(){const on=quizOn(),was=document.body.classList.contains('qui
 function render(){
  const d=S.deck;document.body.classList.toggle('in',!!d);$('#start').hidden=!!d;$('#study').hidden=!d;$('#newBtn').hidden=!d;$('#deck').hidden=!d;
  if(!d)return;
- $('#dname').textContent=d.name;$('#pgOf').textContent='/ '+N();
+ $('#dname').textContent=d.name;pbar();$('#pgOf').textContent='/ '+N();
  for(const [id,t] of [['#prev','Previous'],['#next','Next']])$(id).setAttribute('aria-label',`${t} ${U()}`);
  $('#pgIn').setAttribute('aria-label',cap(U())+' number');
  $('#exHere').setAttribute('aria-label',`Explain this ${U()}`);$('#qzHere').setAttribute('aria-label',`Quiz me on this ${U()}`);
@@ -914,7 +932,7 @@ function vTutor(){
  $('#pane').innerHTML=S.chat.length?`<div class="chat" id="chat">${S.chat.map(m=>m.role==='user'
    ?`<div class="msg u"><div class="bub">${m.at?`<small>${esc(cap(U()))} ${esc(m.at)}</small>`:''}${esc(m.content)}</div></div>`
    :`<div class="msg">${avatar}<div class="bub md">${md(m.content)}</div></div>`).join('')}</div>`
-  :emptyBox('chat','Ask about what\'s on screen',`I've read all ${N()} ${U()}s and I can see which one you're on. Page through ${innerWidth<820?'above':'on the left'} and ask as you go.`,
+  :emptyBox('chat','Ask about what\'s on screen',`I've read all ${N()} ${U()}s and I can see which one you're on. ${PANEL?'I follow along as you read your PDF, so just ask.':`Page through ${innerWidth<820?'above':'on the left'} and ask as you go.`}`,
    `<div class="sug">${SUG().map(([i,t])=>`<button type="button" data-chip="${esc(t)}">${ic(i)}${esc(t)}</button>`).join('')}</div>`);
  const f=$('#foot');f.hidden=false;
  f.innerHTML=`${S.chat.length?`<div class="chips">${CHIPS().map(([i,t])=>`<button type="button" data-chip="${esc(t)}">${ic(i)}${esc(t)}</button>`).join('')}<button type="button" id="clrChat">${ic('trash')}Clear chat</button></div>`:''}
@@ -1293,12 +1311,106 @@ let raf=0;const stageObs=new ResizeObserver(()=>{cancelAnimationFrame(raf);raf=r
 {const o=$('#other');o.innerHTML=LOCAL?`Have a Claude account? <a href="${CLAUDE_URL}" target="_blank" rel="noopener">Use the Claude version</a> for smarter answers.`:`No Claude account? <a href="${FREE_URL}" target="_blank" rel="noopener">Use the free version</a> that runs on your device.`;o.querySelector('a').style.color='var(--pri)';o.addEventListener('click',e=>e.stopPropagation())}
 if(LOCAL){modelChip();const f=document.querySelector('.flist li:last-child');if(f)f.innerHTML=`<span class="tile">${ic('lock')}</span><div><b>Free, private, no limits</b><span>The AI runs on your own device. Nothing is uploaded and no account is needed.</span></div>`;
  const pl=$('.pill');if(pl)pl.innerHTML=ic('spark')+'Free AI · runs on your device'}
+/* ---------- extension side panel ---------- */
+const PANEL=new URLSearchParams(location.search).has('panel')&&window.parent!==window;
+const follow={det:0,state:'wait',miss:0};
+const PST={wait:'Finding your page…',on:'Following your PDF',lost:"Can't see the page: use the arrows",away:'Go back to your PDF tab',nofile:'Turn on file access to follow'};
+function pbar(){if(!PANEL||!S.deck)return;$('#pnum').textContent=`${cap(U())} ${S.cur} of ${N()}`;const p=$('#pst');p.className='pst'+(follow.state==='on'?' on':follow.state==='wait'?'':' bad');p.lastElementChild.textContent=PST[follow.state]||''}
+const gray=d=>{const g=new Float32Array(d.length/4);for(let k=0;k<g.length;k++)g[k]=d[4*k]*.299+d[4*k+1]*.587+d[4*k+2]*.114;return g};
+const sigCache=new Map(),SIGW=120,FINEW=280;
+async function pageSig(i,w=SIGW){const key=w+':'+i;let s=sigCache.get(key);if(s)return s;const pg=await R.pdf.getPage(i),v=pg.getViewport({scale:1}),vp=pg.getViewport({scale:w/v.width});
+ const c=document.createElement('canvas');c.width=w;c.height=Math.max(1,Math.round(vp.height));const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+ await pg.render({canvasContext:x,viewport:vp}).promise;s={w:c.width,h:c.height,g:gray(x.getImageData(0,0,c.width,c.height).data)};if(w!==SIGW)s.g=blur3(s.g,s.w,s.h);sigCache.set(key,s);return s}
+const blur3=(g,w,h)=>{const o=new Float32Array(g.length);for(let y=0;y<h;y++)for(let x=0;x<w;x++){let a=0,n=0;for(let dy=-1;dy<=1;dy++){const yy=y+dy;if(yy<0||yy>=h)continue;for(let dx=-1;dx<=1;dx++){const xx=x+dx;if(xx<0||xx>=w)continue;a+=g[yy*w+xx];n++}}o[y*w+x]=a/n}return o};
+// Work out which PDF page is showing in a screenshot of the browser's PDF reader:
+// find the page's left and right edges, the part of the page that is visible, then compare it with every page.
+async function findPage(url){
+ if(!R?.pdf)return 0;const doc=R.pdf;
+ const im=new Image();im.src=url;await im.decode();
+ const W=Math.min(800,im.naturalWidth),H=Math.round(im.naturalHeight*W/im.naturalWidth),f=im.naturalWidth/W;
+ const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,W,H);
+ const g=gray(x.getImageData(0,0,W,H).data),T=7,edge=(cx,y)=>Math.abs(g[y*W+cx+1]-g[y*W+cx-1])>T;
+ const cand=[];
+ for(let cx=1;cx<W-1;cx++){let run=0,gap=0,best=0;for(let y=0;y<H;y++){if(edge(cx,y)){run+=gap+1;gap=0;if(run>best)best=run}else if(run&&++gap>3){run=0;gap=0}}
+  if(best<H*.2)continue;const l=cand[cand.length-1];if(l&&cx-l.last<=2){l.last=cx;if(best>l.b){l.b=best;l.x=cx}}else cand.push({x:cx,b:best,last:cx})}
+ if(cand.length<2)return 0;
+ for(const k of cand){const m=new Uint8Array(H);for(let y=0;y<H;y++)m[y]=edge(k.x,y)||(k.x>1&&edge(k.x-1,y))||(k.x<W-2&&edge(k.x+1,y))?1:0;
+  let last=-99;for(let y=0;y<H;y++)if(m[y]){if(y-last>1&&y-last<=4)for(let j=last+1;j<y;j++)m[j]=1;last=y}
+  k.m=m;let n=0;for(let y=0;y<H;y++)n+=m[y];k.n=n}
+ let best=null;
+ for(let i=0;i<cand.length;i++)for(let j=i+1;j<cand.length;j++){const a=cand[i],b=cand[j],w=b.x-a.x;if(w<W*.25)continue;let o=0;for(let y=0;y<H;y++)o+=a.m[y]&b.m[y];
+  const sc=Math.pow(o/(a.n+b.n-o),8)*w;if(o>=H*.15&&(!best||sc>best.sc))best={a,b,sc}}
+ if(!best)return 0;
+ // a reader's sidebar divider can sit just outside the page edge: prefer the innermost edge that lines up as well
+ const ov=(a,b)=>{let o=0;for(let y=0;y<H;y++)o+=a.m[y]&b.m[y];return o},o0=ov(best.a,best.b);
+ for(const k of cand){if(k.x>best.a.x&&k.x<best.a.x+W*.04&&ov(k,best.b)>=o0*.9)best.a=k}
+ for(const k of [...cand].reverse()){if(k.x<best.b.x&&k.x>best.b.x-W*.04&&ov(best.a,k)>=o0*.9)best.b=k}
+ const L=best.a.x,pw=best.b.x-L,segs=[];let s0=-1;
+ // rows that are plain reader background between the edges are gaps between pages
+ const gapRow=y=>{const o=g[y*W+Math.max(0,L-4)];let mn=1e9,mx=-1e9;for(let k=L+2;k<L+pw-2;k+=3){const v=g[y*W+k];if(v<mn)mn=v;if(v>mx)mx=v}return mx-mn<12&&Math.abs((mn+mx)/2-o)<10};
+ for(let y=0;y<=H;y++){if(y<H&&best.a.m[y]&best.b.m[y]&&!gapRow(y)){if(s0<0)s0=y}else if(s0>=0){if(y-s0>=8)segs.push([s0,y]);s0=-1}}
+ if(!segs.length)return 0;
+ // the page you're on is the most visible one (the upper one if two are about equal);
+ // recognise whichever visible page has the most on it, then count from there
+ const s0p=await pageSig(1),hp=pw*s0p.h/s0p.w;let ti=0,ii=0,bi=-1;
+ segs.forEach((q,i)=>{if(q[1]-q[0]>(segs[ti][1]-segs[ti][0])*1.04)ti=i;let a=0,a2=0,n=0;for(let y=q[0];y<q[1];y+=2)for(let k=L+3;k<L+pw-3;k+=3){const v=g[y*W+k];a+=v;a2+=v*v;n++}
+  const inf=(q[1]-q[0])*Math.sqrt(Math.max(0,a2/n-(a/n)**2));if(inf>bi){bi=inf;ii=i}});
+ const full=segs.findIndex(q=>q[1]-q[0]>=hp*.97);if(full>=0)ti=full;
+ const seg=segs[ii],len=seg[1]-seg[0];
+ // compare the visible part with page p at width w, sliding it up and down the page to find where it fits
+ const crop=w=>{const ch=Math.max(1,Math.round(len*w/pw)),c2=document.createElement('canvas');c2.width=w;c2.height=ch;const x2=c2.getContext('2d',{willReadFrequently:true});
+  x2.drawImage(im,L*f,seg[0]*f,pw*f,len*f,0,0,w,ch);const gg=gray(x2.getImageData(0,0,w,ch).data);return{ch,g:w===SIGW?gg:blur3(gg,w,ch)}};
+ const score=async(p,w,cp,lo,hi)=>{const s=await pageSig(p,w),n=Math.min(cp.ch,s.h),m=Math.ceil(w*.025),step=1;if(n<8)return[1e9,0];
+  const mx=s.h-n;lo=Math.max(0,lo??0);hi=Math.min(mx,hi??mx);let best=[1e9,0];
+  for(let off=lo;off<=hi;off++){let v;
+   if(w===SIGW){let sum=0,cnt=0;for(let r=m;r<n-m;r+=step){const cy=cp.ch-n+r,sy=off+r;for(let k=m;k<w-m;k+=step){sum+=Math.abs(cp.g[cy*w+k]-s.g[sy*w+k]);cnt++}}v=cnt?sum/cnt:1e9}
+   else{let sa=0,sb=0,saa=0,sbb=0,sab=0,cnt=0;for(let r=m;r<n-m;r++){const cy=cp.ch-n+r,sy=off+r;for(let k=m;k<w-m;k++){const a=cp.g[cy*w+k],b=s.g[sy*w+k];sa+=a;sb+=b;saa+=a*a;sbb+=b*b;sab+=a*b;cnt++}}
+    const va=saa-sa*sa/cnt,vb=sbb-sb*sb/cnt;v=va>1&&vb>1?1-(sab-sa*sb/cnt)/Math.sqrt(va*vb):2}
+   if(v<best[0])best=[v,off]}return best};
+ const c1=crop(SIGW),sc=[];
+ for(let p=1;p<=doc.numPages;p++){if(R?.pdf!==doc)return 0;const [v,off]=await score(p,SIGW,c1);sc.push([v,p,off])}
+ sc.sort((a,b)=>a[0]-b[0]);if(!sc[0]||sc[0][0]>45)return 0;
+ // pages that look alike when small: look again, sharper, near where each one fitted
+ const near=sc.filter((v,i)=>i<6||v[0]<=sc[0][0]*1.03+.05).slice(0,10);let pick=sc[0];
+ const fw=Math.min(FINEW,Math.floor(pw*f/40)*40);
+ if(near.length>1&&fw>SIGW){const c2=crop(fw),k=fw/SIGW,fine=[];
+  for(const [,p,off] of near){if(R?.pdf!==doc)return 0;const o=Math.round(off*k);fine.push([(await score(p,fw,c2,o-6,o+6))[0],p])}
+  fine.sort((a,b)=>a[0]-b[0]);pick=fine[0];near.splice(0,near.length,...fine)}
+ // still a tie (the visible part looks the same on several pages): stay near the page you were on
+ const ties=near.filter(v=>v[0]<=pick[0]+(near.length>1&&fw>SIGW?.0003:.002));if(ties.length>1){const c=S.cur||1;pick=ties.reduce((a,b)=>Math.abs(b[1]-c)<Math.abs(a[1]-c)?b:a)}
+ return Math.min(doc.numPages,Math.max(1,pick[1]+ti-ii));
+}
+if(PANEL){
+ document.body.classList.add('panel');setSleep(false,false);
+ const par=window.parent,tell=m=>par.postMessage(m,'*');
+ const PW={nopdf:"Open your lecture PDF in a tab. I'll read it and follow the page you're on.",
+  nofile:'To read PDFs saved on your computer, open the extensions page, click Details under Slide study, turn on "Allow access to file URLs", then reload your PDF.'};
+ addEventListener('message',async e=>{
+  if(e.source!==par||!/^(chrome|moz)-extension:\/\//.test(e.origin))return;const m=e.data||{};
+  if(m.type==='ss-file'){
+   const same=!!S.deck&&S.deck.src===m.url;if(same&&R){follow.state='wait';pbar();tell({type:'ss-loaded',url:m.url});return}
+   const f=new File([m.buf],m.name||'slides.pdf',{type:'application/pdf'});sigCache.clear();follow.det=0;follow.miss=0;follow.state='wait';
+   await openFile(f,same);if(S.deck&&R){S.deck.src=m.url;save();pbar()}
+   tell({type:'ss-loaded',url:m.url,ok:!!(S.deck&&R)});
+  }else if(m.type==='ss-shot'){
+   let n=0;try{n=await findPage(m.img)}catch(x){}
+   if(n){follow.state='on';follow.miss=0;if(n!==follow.det){follow.det=n;if(n!==S.cur)go(n)}}else if(++follow.miss>=3)follow.state='lost';
+   pbar();tell({type:'ss-shot-done'});
+  }else if(m.type==='ss-status'){
+   if(m.state==='loading'){$('#err').textContent='';$('#prog').textContent='Reading '+(m.name||'your PDF')+'…'}
+   else if(m.state==='error'){$('#prog').textContent='';$('#err').textContent=m.text||'That PDF could not be read.'}
+   else{$('#pwmsg').textContent=PW[m.state]||PW.nopdf;if(S.deck){follow.state=m.state==='nofile'?'nofile':'away';pbar()}}
+  }
+ });
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-pstep]');if(b&&S.deck)go(S.cur+ +b.dataset.pstep)});
+ tell({type:'ss-ready'});
+}
 async function boot(d){
  if(d&&d.deck)S={...S,...d};
  else{try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&x.deck)S={...S,...x}}catch(e){}}
  if(S.tab&&!['tutor','notes','quiz','cards','model'].includes(S.tab))S.tab='tutor';
  render();
- if(S.deck){const f=await loadFile();if(f&&S.deck&&f.name.replace(/\.[^.]+$/,'')===S.deck.name)openFile(f,true)}
+ if(S.deck&&!PANEL){const f=await loadFile();if(f&&S.deck&&f.name.replace(/\.[^.]+$/,'')===S.deck.name)openFile(f,true)}
 }
 hot?.ready?hot.ready(boot):boot(hot?.data??{});
 }

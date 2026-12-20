@@ -11,16 +11,19 @@ A study app for lecture slides. Open a PDF, PowerPoint (.pptx) or Word (.docx) f
 
 `index.html` decides which AI to use by where it is opened.
 
-## Browser extension (Chrome or Edge)
+## Browser extension (Edge or Chrome)
 
-Opens the free version in the browser's side panel, beside any page.
+An AI tutor in the browser's side panel. Open a lecture PDF in the browser as usual, click the Slide study icon, and the tutor reads that PDF and follows the page you're on. There is no slide preview in the panel: you read in the browser's own PDF reader.
 
 1. Download https://nanayawdanquah928-collab.github.io/slide-study/slide-study-extension.zip and unzip it somewhere you'll keep it.
-2. Go to `chrome://extensions` (or `edge://extensions`) and turn on **Developer mode**.
+2. Go to `edge://extensions` (or `chrome://extensions`) and turn on **Developer mode**.
 3. Click **Load unpacked** and pick the `slide-study-extension` folder.
-4. Pin Slide study from the puzzle-piece menu, then click its icon to open the side panel. Right-click the icon for a full tab.
+4. Click **Details** under Slide study and turn on **Allow access to file URLs** (for PDFs saved on your computer).
+5. Pin Slide study from the puzzle-piece menu and click its icon.
 
-The extension loads the live site, so it always has the newest version. Its source is in `extension/`.
+How it follows the page: browser PDF readers don't tell extensions which page is showing, so about once a second the panel takes a picture of the PDF tab and compares it with the PDF's pages, all on your computer. If it's ever wrong, use the arrows at the top of the panel.
+
+The panel loads the live site (`index.html?panel=1`), so it always has the newest version. Its source is in `extension/`.
 
 ## Privacy
 
