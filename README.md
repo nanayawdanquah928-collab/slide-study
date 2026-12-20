@@ -11,6 +11,17 @@ A study app for lecture slides. Open a PDF, PowerPoint (.pptx) or Word (.docx) f
 
 `index.html` decides which AI to use by where it is opened.
 
+## Browser extension (Chrome or Edge)
+
+Opens the free version in the browser's side panel, beside any page.
+
+1. Download https://nanayawdanquah928-collab.github.io/slide-study/slide-study-extension.zip and unzip it somewhere you'll keep it.
+2. Go to `chrome://extensions` (or `edge://extensions`) and turn on **Developer mode**.
+3. Click **Load unpacked** and pick the `slide-study-extension` folder.
+4. Pin Slide study from the puzzle-piece menu, then click its icon to open the side panel. Right-click the icon for a full tab.
+
+The extension loads the live site, so it always has the newest version. Its source is in `extension/`.
+
 ## Privacy
 
 Files are read in the browser and kept in that browser only. In the free version nothing is uploaded. In the Claude version, slide text is sent to Claude only when you use an AI feature.

@@ -1,0 +1,7 @@
+html,body{margin:0;height:100%;background:#f6f3ee;color-scheme:light}
+iframe{display:block;width:100%;height:100%;border:0}
+#off{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:24px;text-align:center;font:15px/1.5 system-ui,sans-serif;color:#1f1d2b;background:#f6f3ee}
+#off[hidden]{display:none}
+#off h1{font-size:19px;margin:10px 0 0}
+#off p{margin:0 0 12px;color:#5b5870}
+#off button{font:600 15px system-ui,sans-serif;height:44px;padding:0 18px;border:0;border-radius:12px;background:#4338ca;color:#fff;cursor:pointer}
