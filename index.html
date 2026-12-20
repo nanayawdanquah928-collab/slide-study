@@ -443,7 +443,7 @@ body.quizmode .side{width:min(100%,760px);justify-self:center}
 
 <main id="study" hidden>
  <section class="viewer" aria-label="Slides">
-  <div class="vbar glass" data-refract>
+  <div class="vbar glass">
    <div class="pager">
     <button class="btn ic" id="prev" type="button" aria-label="Previous slide"><svg class="i" data-i="left"></svg></button>
     <div class="pg"><input type="text" inputmode="numeric" id="pgIn" aria-label="Slide number"><span class="mute" id="pgOf"></span></div>
@@ -869,18 +869,28 @@ function ppHTML(s){
 }
 
 let drawTok=0,rTask=null;
+let drawing=false,drawAgain=false;
 async function draw(){
+ if(drawing){drawAgain=true;return}drawing=true;
+ try{do{drawAgain=false;await drawOnce()}while(drawAgain)}
+ catch(e){drawFail(e)}
+ finally{drawing=false}
+}
+function drawFail(e){const st=$('#stage'),box=$('#sbox');if(!S.deck)return;st.className='doc';box.className='docpage';box.style.width='';box.style.height='';const s=S.deck.slides[S.cur-1];
+ box.innerHTML=`<div class="reopen" role="alert"><span class="up">${ic('again')}</span><div><b>This ${U()} didn't draw</b><p>Something went wrong showing ${U()} ${S.cur}, so its text is below. Try again, or go to another ${U()} and come back.</p><button class="btn pri" type="button" id="redraw">${ic('again')}Try again</button></div></div><h4>${esc(cap(U()))} ${S.cur} of ${N()}</h4>${esc(s?.text||'No text here.')}`;
+ console.warn('draw failed',e)}
+async function drawOnce(){
  const tok=++drawTok,st=$('#stage'),box=$('#sbox');
  const cs=getComputedStyle(st),pad=innerWidth<820?16:40,sw=st.clientWidth-pad-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),sh=st.clientHeight-pad-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);if(sw<20||sh<20)return;
  if(R?.kind==='pdf'){
   st.className='';box.className='';
-  const pg=await R.pdf.getPage(S.cur);if(tok!==drawTok)return;
+  const pg=await R.pdf.getPage(S.cur);
   const v=pg.getViewport({scale:1}),k=Math.min(sw/v.width,sh/v.height),w=Math.floor(v.width*k),h=Math.floor(v.height*k),dpr=window.devicePixelRatio||1;
   const vp=pg.getViewport({scale:k*dpr});const c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);c.style.width=w+'px';c.style.height=h+'px';
-  try{rTask?.cancel()}catch(e){}
   rTask=pg.render({canvasContext:c.getContext('2d'),viewport:vp});
-  try{await rTask.promise}catch(e){return}
-  if(tok!==drawTok)return;box.style.width=w+'px';box.style.height=h+'px';box.replaceChildren(c);
+  let to;const timeout=new Promise((_,j)=>{to=setTimeout(()=>j(new Error('Drawing this page took too long.')),20000)});
+  try{await Promise.race([rTask.promise,timeout])}finally{clearTimeout(to)}
+  if(drawAgain)return;box.style.width=w+'px';box.style.height=h+'px';box.replaceChildren(c);
  }else if(R?.kind==='pptx'){
   st.className='';box.className='';
   const ra=R.W/R.H,w=Math.floor(Math.min(sw,sh*ra)),h=Math.floor(w/ra);
@@ -1278,6 +1288,7 @@ document.addEventListener('click',e=>{
   case 'm3reset':M3V?.reset();break;
   case 'm3full':m3Full();break;
   case 'reopen':$('#file2').click();break;
+  case 'redraw':draw();break;
   case 'mkNotes':mkNotes();break;
   case 'cpNotes':try{navigator.clipboard.writeText(S.notes).then(()=>{t.innerHTML=ic('check');t.setAttribute('aria-label','Copied')},()=>setStat('nstat','Copy failed',1))}catch(x){setStat('nstat','Copy failed',1)}break;
   case 'clrChat':S.chat=[];save();vTutor();break;
