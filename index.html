@@ -252,6 +252,16 @@ body.quizmode .viewer,body.quizmode .gut{display:none}
 body.quizmode .side{width:min(100%,760px);justify-self:center}
 .lockbar{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;margin-bottom:16px;border-radius:12px;background:var(--acc-soft);border:1px solid #f3dfa6;font-size:14px;font-weight:500}
 .lockbar svg{color:var(--acc);width:18px;height:18px}.lockbar .btn{margin-left:auto}
+/* sleeping tutor */
+.sidehd{display:flex;align-items:stretch;border-bottom:1px solid var(--line);flex:none}
+.sidehd .tabs{flex:1;min-width:0;border-bottom:0}
+.snooze{align-self:center;margin:0 8px 0 0;color:var(--mute)}
+.wake{position:fixed;right:22px;bottom:22px;z-index:30;height:52px;padding:0 20px 0 16px;border-radius:26px;font-size:15px;gap:8px;box-shadow:0 2px 0 var(--pri-h),0 10px 28px rgba(67,56,202,.28)}
+.wake svg{width:20px;height:20px}
+.wake.new::after{content:"";position:absolute;top:6px;right:8px;width:11px;height:11px;border-radius:50%;background:var(--hl);border:2px solid var(--pri)}
+body.asleep #study{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+body.asleep .gut,body.asleep .side{display:none}
+@media (prefers-reduced-motion:no-preference){.wake:not([hidden]){animation:wakeIn .25s cubic-bezier(.22,1,.36,1)}@keyframes wakeIn{from{opacity:0;transform:translateY(10px)}}}
 /* 3D */
 .m3{position:relative;border-radius:var(--r);background:radial-gradient(120% 90% at 50% 15%,#fff,var(--stage));border:1px solid var(--line);overflow:hidden;margin-bottom:12px}
 .m3v{position:relative;height:clamp(260px,46vh,560px);touch-action:none;cursor:grab;outline-offset:-3px}
@@ -308,6 +318,9 @@ body.quizmode .side{width:min(100%,760px);justify-self:center}
  .fc{height:210px}.fc .front{font-size:20px}
  .m3v{height:260px}.m3.full{inset:0;border-radius:0}
  .kbd{display:none}
+ body.asleep .viewer{grid-template-rows:auto minmax(0,1fr)}body.asleep .viewer.min #stage{display:block}body.asleep #hideSl{display:none}
+ .wake{right:14px;bottom:calc(14px + env(safe-area-inset-bottom))}
+ .snooze{margin-right:2px}
  #sbox.docpage{padding:20px;font-size:15px}#stage.doc{padding:10px}
 }
 </style></head><body>
@@ -394,11 +407,12 @@ body.quizmode .side{width:min(100%,760px);justify-self:center}
  </section>
  <div class="gut" id="gut" role="separator" aria-orientation="vertical" aria-label="Resize panels" tabindex="0"></div>
  <section class="side" aria-label="Study assistant">
-  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="sidehd"><div class="tabs" role="tablist" id="tabs"></div><button class="btn ghost ic snooze" type="button" id="sleep" aria-label="Hide the tutor" title="Hide the tutor (it sleeps until you tap it)"><svg class="i" data-i="moon"></svg></button></div>
   <div class="aibar" id="aibar" hidden role="status"><span></span><div class="loadbar"><i></i></div></div>
   <div id="pane" role="tabpanel"></div>
   <div id="foot"></div>
  </section>
+<button class="btn pri wake" type="button" id="wake" hidden aria-label="Wake the tutor"><svg class="i" data-i="spark"></svg><span>Ask tutor</span></button>
 <input type="file" id="file2" accept=".pdf,.pptx,.docx,.txt,.md,application/pdf" hidden aria-hidden="true">
 </main>
 
@@ -419,6 +433,7 @@ const ICONS={
  book:'<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
  file:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>',
  upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
+ moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
  spark:'<path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0L14.06 8.5a2 2 0 0 0 1.44 1.44l6.14 1.58a.5.5 0 0 1 0 .96l-6.14 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z"/>',
  chat:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
  notes:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
@@ -873,7 +888,8 @@ function go(n){
 const TABS=[['tutor','Tutor','chat'],['notes','Notes','notes'],['quiz','Quiz','checks'],['cards','Cards','layers'],['model','3D','cube']];
 const quizOn=()=>(S.tab==='quiz'&&!!S.quiz?.qs&&S.quiz.i<S.quiz.qs.length)||(S.tab==='cards'&&!!S.cards&&!S.cards.ended&&S.cards.order.length>0);
 const tabsHTML=()=>{const lk=quizOn();return TABS.map(([k,l,i])=>`<button type="button" role="tab" data-tab="${k}" aria-selected="${S.tab===k}"${lk&&k!==S.tab?' disabled title="Finish or end this first"':''}>${ic(i)}<span>${l}</span></button>`).join('')};
-function applyMode(){const on=quizOn(),was=document.body.classList.contains('quizmode');document.body.classList.toggle('quizmode',on);if(was!==on){$('#tabs').innerHTML=tabsHTML();if(!on)draw()}}
+function setSleep(on,keep=true){if(on&&quizOn())on=false;document.body.classList.toggle('asleep',on);$('#wake').hidden=!on;if(!on)$('#wake').classList.remove('new');if(keep)try{localStorage.setItem('slidestudy.sleep',on?'1':'0')}catch(e){}}
+function applyMode(){const on=quizOn(),was=document.body.classList.contains('quizmode');if(on)setSleep(false);document.body.classList.toggle('quizmode',on);if(was!==on){$('#tabs').innerHTML=tabsHTML();if(!on)draw()}}
 function render(){
  const d=S.deck;document.body.classList.toggle('in',!!d);$('#start').hidden=!!d;$('#study').hidden=!d;$('#newBtn').hidden=!d;$('#deck').hidden=!d;
  if(!d)return;
@@ -920,7 +936,7 @@ async function sendChat(q){
    {cache:false,onText:({text})=>{a.innerHTML=md(text)}},false,extra);
   S.chat.push({role:'assistant',content:r.text});save();
  }catch(e){S.chat.pop();S.draft=q;save();busy=false;vTutor();$('#tstat').textContent=errText(e);return}
- busy=false;if(S.tab==='tutor')vTutor();
+ busy=false;if(S.tab==='tutor')vTutor();if(document.body.classList.contains('asleep'))$('#wake').classList.add('new');
 }
 
 function vNotes(){
@@ -1204,6 +1220,11 @@ $('#mgo').addEventListener('click',()=>closePicker($('#picker input:checked')?.v
 $('#picker').addEventListener('keydown',e=>{if(e.key==='Escape')closePicker(null)});
 $('#next').addEventListener('click',()=>go(S.cur+1));
 $('#pgIn').addEventListener('change',e=>go(e.target.value));
+$('#sleep').addEventListener('click',()=>setSleep(true));
+$('#wake').addEventListener('click',()=>{setSleep(false);if(innerWidth>=820)setTimeout(()=>$('#q')?.focus(),50)});
+{let z='1';try{z=localStorage.getItem('slidestudy.sleep')??'1'}catch(e){}setSleep(z==='1',false)}
+$('#exHere').addEventListener('click',()=>setSleep(false));
+$('#qzHere').addEventListener('click',()=>setSleep(false));
 $('#exHere').addEventListener('click',()=>sendChat(`Explain this ${U()} to me simply, with an example.`));
 $('#qzHere').addEventListener('click',()=>{if(busy)return;S.tab='quiz';S.quiz=S.quiz?{...S.quiz,qs:null}:null;$('#tabs').innerHTML=tabsHTML();paneRender();$('#qr').value=String(S.cur);$('#qn').value='5';mkQuiz()});
 $('#hideSl').addEventListener('click',e=>{const b=e.currentTarget,v=$('.viewer'),m=v.classList.toggle('min');b.innerHTML=ic(m?'down':'up');b.setAttribute('aria-label',m?'Show slide':'Hide slide');b.setAttribute('aria-expanded',!m);if(!m)draw()});
