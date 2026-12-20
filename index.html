@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Slide study</title>
-<meta name="claude:search" content="A study app that opens lecture slides (PDF, PowerPoint or Word) next to an AI tutor: side by side on a computer, slide above the assistant on a phone. Students page through slides, ask about the one on screen, generate study notes, take multiple-choice quizzes and review flip flashcards. Apple-style Liquid Glass design: frosted translucent toolbars and panels over a soft teal gradient, with opaque slides and cards, like a native iPad or Mac study app.">
+<meta name="claude:search" content="A study app that opens lecture slides (PDF, PowerPoint or Word) next to an AI tutor: side by side on a computer, slide above the assistant on a phone. Students page through slides, ask about the one on screen, generate study notes, take multiple-choice quizzes, review flip flashcards and have the AI build 3D models they can spin and take apart. Apple-style Liquid Glass design: frosted translucent toolbars and panels over a soft teal gradient, with opaque slides and cards, like a native iPad or Mac study app.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -176,7 +176,7 @@ body.noai-on #study,body.noai-on #start{height:calc(100% - var(--hd) - 42px)}
 
 /* ---------- tutor panel: glass inspector holding opaque content ---------- */
 .side{display:flex;flex-direction:column;border-radius:var(--r-panel);overflow:hidden}
-.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin:12px 12px 6px;padding:3px;background:var(--fill);border-radius:14px;flex:none}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;margin:12px 12px 6px;padding:3px;background:var(--fill);border-radius:14px;flex:none}
 .tabs button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:38px;border:0;border-radius:11px;background:transparent;font-weight:500;font-size:14px;color:var(--mute);cursor:pointer;transition:background var(--t),color var(--t),box-shadow 260ms var(--spring),transform 120ms var(--ease)}
 .tabs button:hover:not(:disabled){color:var(--ink)}
 .tabs button:active:not(:disabled){transform:scale(.96)}
@@ -299,6 +299,28 @@ body.quizmode .side{width:min(100%,760px);justify-self:center}
 .lockbar svg{color:var(--acc);width:18px;height:18px}.lockbar .btn{margin-left:auto;background:var(--surface);box-shadow:var(--card)}
 .tabs button:disabled{opacity:.35;cursor:not-allowed}
 
+.m3{position:relative;border-radius:var(--r-card);background:radial-gradient(120% 90% at 50% 15%,var(--surface),var(--stage));box-shadow:var(--card);overflow:hidden;margin-bottom:12px}
+.m3v{position:relative;height:clamp(260px,46vh,560px);touch-action:none;cursor:grab;outline-offset:-3px;border-radius:inherit}
+.m3v:active{cursor:grabbing}
+.m3v canvas{display:block;width:100%;height:100%}
+.m3msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:14px;font-weight:500;text-align:center;padding:20px}
+.m3l{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.m3l span{position:absolute;left:0;top:0;padding:2px 9px;border-radius:999px;background:light-dark(rgba(255,255,255,.88),rgba(30,30,34,.88));box-shadow:0 1px 4px rgba(0,0,0,.18);font-size:12px;font-weight:600;white-space:nowrap;color:var(--ink)}
+.m3l span.on{background:var(--pri);color:var(--on-pri)}
+.m3bar{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:2px;padding:4px;border-radius:999px;z-index:2}
+.m3bar .btn{background:transparent;min-height:40px;width:40px;padding:0}
+.m3bar .btn:hover{background:var(--fill)}
+.m3bar .btn[aria-pressed=true]{color:var(--pri);background:var(--pri-soft)}
+.m3.full{position:fixed;inset:12px;z-index:35;margin:0;box-shadow:0 30px 90px rgba(0,0,0,.35)}
+.m3.full .m3v{height:100%}
+#m3go{width:auto;padding:0 14px;border-radius:999px}
+.m3info{margin-bottom:12px;padding:16px}.m3info h3{font-size:17px;margin-bottom:4px}.m3info p{margin:0;font-size:15px}
+.m3parts{display:flex;flex-wrap:wrap;gap:6px}
+.m3parts button{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 12px 0 10px;border:0;border-radius:999px;background:var(--fill);font-size:13px;font-weight:500;cursor:pointer;transition:background var(--t),transform 120ms var(--ease)}
+.m3parts button:active{transform:scale(.95)}
+.m3parts button i{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.25)}
+.m3parts button em{font-style:normal;color:var(--mute)}
+.m3parts button[aria-pressed=true]{background:var(--pri-soft);color:var(--pri);font-weight:600}
 /* ---------- accessibility settings ---------- */
 @media(prefers-reduced-transparency:reduce){
  .glass{background:var(--glass-thick);-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -312,7 +334,7 @@ body.quizmode .side{width:min(100%,760px);justify-self:center}
  .card,.sug button,.opts button,.msg .bub,.step,.mopt,.expl,.composer{box-shadow:inset 0 0 0 1px var(--line)}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
-@media(pointer:coarse){.btn.sm,.chips button,.seg button{min-height:44px}.btn.sm.ic,.pager .btn{width:44px;min-height:44px}}
+@media(pointer:coarse){.btn.sm,.chips button,.seg button,.m3parts button{min-height:44px}.m3bar .btn{width:44px;min-height:44px}.btn.sm.ic,.pager .btn{width:44px;min-height:44px}}
 
 /* ---------- phones ---------- */
 @media(max-width:819px){
@@ -345,6 +367,7 @@ body.quizmode .side{width:min(100%,760px);justify-self:center}
  #foot{padding:6px 10px 10px}
  .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
  .fc{height:210px}.fc .front{font-size:19px}
+ .m3v{height:260px}.m3.full{inset:0;border-radius:0}.tabs button{font-size:11px}
  .kbd{display:none}
  #sbox.docpage{padding:20px;font-size:15px}#stage.doc{padding:10px}
 }
@@ -474,6 +497,13 @@ const ICONS={
  link:'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
  help:'<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
  lock:'<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+ cube:'<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
+ orbit:'<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>',
+ tag:'<path d="M12.59 2.59A2 2 0 0 0 11.17 2H4a2 2 0 0 0-2 2v7.17a2 2 0 0 0 .59 1.42l8.7 8.7a2.43 2.43 0 0 0 3.42 0l6.58-6.58a2.43 2.43 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5"/>',
+ move:'<path d="M12 2v20"/><path d="m15 19-3 3-3-3"/><path d="m19 9 3 3-3 3"/><path d="M2 12h20"/><path d="m5 9-3 3 3 3"/><path d="m9 5 3-3 3 3"/>',
+ locate:'<path d="M2 12h3"/><path d="M19 12h3"/><path d="M12 2v3"/><path d="M12 19v3"/><circle cx="12" cy="12" r="7"/>',
+ expand:'<path d="M15 3h6v6"/><path d="m21 3-7 7"/><path d="m3 21 7-7"/><path d="M9 21H3v-6"/>',
+ shrink:'<path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/>',
  slide:'<path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/>'
 };
 const ic=(n,extra='')=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"${extra}>${ICONS[n]}</svg>`;
@@ -490,7 +520,7 @@ const md=s=>{s=String(s??'');
  const h=DOMPurify.sanitize(marked.parse(s),{FORBID_TAGS:['style','form','input','button','textarea','select','img','iframe'],FORBID_ATTR:['style','class','id']});
  return h.replace(/<a href="#go-(\d+)">/g,'<a class="go" href="#go-$1" data-go="$1">')};
 
-let S={deck:null,cur:1,tab:'tutor',notes:'',detail:'Standard',chat:[],draft:'',quiz:null,cards:null};
+let S={deck:null,cur:1,tab:'tutor',notes:'',detail:'Standard',chat:[],draft:'',quiz:null,cards:null,model:null};
 let R=null,sample=null,aiKnown=false,canImg=false,busy=false;
 const hot=window.claude?.hot;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -810,7 +840,7 @@ async function openFile(f,keep){
   if(r.kind==='pptx')r.slides=r.slides.map((s,i)=>({...s,...r.slides2[i]}));
   if(R?.kind==='pptx')for(const s of R.slides)for(const sh of s.shapes)if(sh.url)URL.revokeObjectURL(sh.url);
   R=r;pageImgCache.clear();
-  if(!keep){S={...S,deck:{name:f.name.replace(/\.[^.]+$/,''),unit:r.unit,slides:r.slides.map(s=>({n:s.n,text:s.text}))},cur:1,tab:'tutor',notes:'',chat:[],draft:'',quiz:null,cards:null};keepFile(f)}
+  if(!keep){S={...S,deck:{name:f.name.replace(/\.[^.]+$/,''),unit:r.unit,slides:r.slides.map(s=>({n:s.n,text:s.text}))},cur:1,tab:'tutor',notes:'',chat:[],draft:'',quiz:null,cards:null,model:null};keepFile(f)}
   S.cur=Math.min(Math.max(1,S.cur||1),N());
   prog('');save();render();
  }catch(e){prog('');$('#err').textContent=e.message||'That file could not be read.';if(keep){R=null;render()}}
@@ -883,7 +913,7 @@ function go(n){
 }
 
 /* ---------- side panel ---------- */
-const TABS=[['tutor','Tutor','chat'],['notes','Notes','notes'],['quiz','Quiz','checks'],['cards','Cards','layers']];
+const TABS=[['tutor','Tutor','chat'],['notes','Notes','notes'],['quiz','Quiz','checks'],['cards','Cards','layers'],['model','3D','cube']];
 const quizOn=()=>(S.tab==='quiz'&&!!S.quiz?.qs&&S.quiz.i<S.quiz.qs.length)||(S.tab==='cards'&&!!S.cards&&!S.cards.ended&&S.cards.order.length>0);
 const tabsHTML=()=>{const lk=quizOn();return TABS.map(([k,l,i])=>`<button type="button" role="tab" data-tab="${k}" aria-selected="${S.tab===k}"${lk&&k!==S.tab?' disabled title="Finish or end this first"':''}>${ic(i)}<span>${l}</span></button>`).join('')};
 function applyMode(){const on=quizOn(),was=document.body.classList.contains('quizmode');document.body.classList.toggle('quizmode',on);if(was!==on){$('#tabs').innerHTML=tabsHTML();if(!on)draw()}}
@@ -897,7 +927,7 @@ function render(){
  $('#tabs').innerHTML=tabsHTML();
  buildRail();go(S.cur);paneRender();
 }
-function paneRender(){const f=$('#foot');f.innerHTML='';f.hidden=true;({notes:vNotes,tutor:vTutor,quiz:vQuiz,cards:vCards})[S.tab]();applyMode()}
+function paneRender(){m3Stop();const f=$('#foot');f.innerHTML='';f.hidden=true;({notes:vNotes,tutor:vTutor,quiz:vQuiz,cards:vCards,model:vModel})[S.tab]();applyMode()}
 const goLink=n=>n?` <a class="go" href="#go-${esc(n)}" data-go="${esc(n)}">${cap(U())} ${esc(n)}</a>`:'';
 const emptyBox=(icon,title,text,extra='')=>`<div class="empty"><div class="art">${ic(icon)}</div><h2>${title}</h2><p>${text}</p>${extra}</div>`;
 const stat=(id)=>`<span class="stat" id="${id}" role="status"></span>`;
@@ -1040,6 +1070,165 @@ Return JSON only: {"cards":[{"front":"...","back":"...","slide":3}]} where slide
 function cardMove(got){const c=S.cards;if(!c?.order.length)return;const k=c.order.shift();if(got)c.known.push(k);else c.order.push(k);c.flip=false;save();vCards()}
 function flip(){if(!S.cards)return;S.cards.flip=!S.cards.flip;const f=$('#fc');f?.classList.toggle('flip',S.cards.flip);f?.setAttribute('aria-pressed',S.cards.flip);save()}
 
+
+/* ---------- 3D models ---------- */
+const THREE_URL='https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
+let THREE=null,M3V=null,m3Tok=0;
+const three=async()=>THREE||(THREE=await import(THREE_URL));
+const SHAPES=['box','sphere','cylinder','cone','torus','capsule','rod'];
+const PAL=['#4f9dde','#e4774f','#5cb85c','#e8c547','#a77bd6','#4fc1c1','#e06b9a','#8c9aa6'];
+function cleanModel(r,q){
+ const num=(v,d)=>Number.isFinite(+v)?Math.max(-60,Math.min(60,+v)):d;
+ const v3=(a,d)=>{if(!Array.isArray(a))return d;if(a.length===1)a=[a[0],a[0],a[0]];return [0,1,2].map(i=>num(a[i],d[i]))};
+ const parts=(Array.isArray(r?.parts)?r.parts:[]).filter(p=>p&&p.name).slice(0,90).map((p,i)=>{
+  const shape=SHAPES.includes(p.shape)?p.shape:p.to?'rod':'sphere';
+  return {name:String(p.name).slice(0,60),shape,pos:v3(p.pos,[0,0,0]),to:shape==='rod'?v3(p.to,[0,1,0]):null,
+   size:v3(p.size,[1,1,1]).map(x=>Math.max(.02,Math.abs(x))),rot:v3(p.rot,[0,0,0]),
+   color:/^#[0-9a-f]{6}$/i.test(p.color)?p.color:PAL[i%PAL.length],
+   opacity:Math.max(.12,Math.min(1,+p.opacity||1)),info:String(p.info||'').slice(0,500),
+   slide:Number.isInteger(+p.slide)&&+p.slide>0&&+p.slide<=N()?+p.slide:''}});
+ return parts.length?{title:String(r.title||q||'3D model').slice(0,90),about:String(r.about||'').slice(0,500),parts,q}:null;
+}
+const MSCHEMA=(()=>{const v={type:'array',items:{type:'number'},minItems:3,maxItems:3};
+ return {type:'object',properties:{title:{type:'string'},about:{type:'string'},parts:{type:'array',minItems:4,maxItems:24,items:{type:'object',
+  properties:{name:{type:'string'},shape:{type:'string',enum:SHAPES.filter(s=>s!=='rod')},pos:v,size:v,color:{type:'string'},opacity:{type:'number'},info:{type:'string'},slide:{type:'integer'}},
+  required:['name','shape','pos','size','color','opacity','info','slide']}}},required:['title','about','parts']}})();
+const m3Brief=q=>q?`They asked for: "${q}".`:`They want a model of what is on ${cap(U())} ${S.cur}.`;
+
+function m3Names(m){const seen=new Map();m.parts.forEach(p=>{if(!seen.has(p.name))seen.set(p.name,{p,n:0});seen.get(p.name).n++});return [...seen.values()]}
+function vModel(){
+ const m=S.model,p=$('#pane');
+ if(!m){p.innerHTML=emptyBox('cube','Build a 3D model','Turn what you\'re studying into a 3D model you can spin, zoom and take apart. Tap any part to learn what it does.',
+  `<div class="sug">${[['slide',`Model this ${U()}`],['cube','The main structure in these '+U()+'s'],['target','A labelled model of a key process'],['layers','Show how the parts fit together']].map(([i,t])=>`<button type="button" data-m3="${esc(t)}">${ic(i)}${esc(t)}</button>`).join('')}</div>`)}
+ else{
+  p.innerHTML=`<div class="m3" id="m3"><div class="m3v" id="m3v" tabindex="0" role="img" aria-label="3D model: ${esc(m.title)}. Drag to turn it, scroll or pinch to zoom, or use the arrow keys."><div class="m3msg" id="m3msg">Loading 3D viewer…</div><div class="m3l" id="m3l" aria-hidden="true"></div></div>
+   <div class="m3bar glass">
+    <button class="btn" type="button" id="m3auto" aria-pressed="${!!m.auto}" aria-label="Spin" title="Spin">${ic('orbit')}</button>
+    <button class="btn" type="button" id="m3lab" aria-pressed="${m.labels!==false}" aria-label="Labels" title="Labels">${ic('tag')}</button>
+    <button class="btn" type="button" id="m3exp" aria-pressed="${!!m.exploded}" aria-label="Take apart" title="Take apart">${ic('move')}</button>
+    <button class="btn" type="button" id="m3reset" aria-label="Reset view" title="Reset view">${ic('locate')}</button>
+    <button class="btn" type="button" id="m3full" aria-pressed="false" aria-label="Full screen" title="Full screen">${ic('expand')}</button></div></div>
+   <div class="card m3info" id="m3info">${m3Info(m)}</div>
+   <div class="m3parts" role="group" aria-label="Parts">${m3Names(m).map(({p:x,n})=>`<button type="button" data-part="${esc(x.name)}" aria-pressed="${m.sel===x.name}"><i style="background:${x.color}"></i>${esc(x.name)}${n>1?` <em>×${n}</em>`:''}</button>`).join('')}</div>`;
+  m3Mount(m);
+ }
+ const f=$('#foot');f.hidden=false;
+ f.innerHTML=`<form class="composer" id="m3F"><textarea id="m3q" rows="1" placeholder="What should I build? e.g. an animal cell" aria-label="What should I build?"></textarea>
+  <div class="crow"><span class="ctx">${ic('slide')}Using <b id="ctxN">${cap(U())} ${S.cur}</b></span><button class="btn pri sm" type="submit" id="m3go">${ic('cube')}${m?'Build new':'Build'}</button></div></form><p class="stat" id="m3stat" role="status" style="margin:6px 2px 0"></p>`;
+}
+async function mkModel(q){
+ q=(q||'').trim();if(busy)return;busy=true;S.tab='model';$('#tabs').innerHTML=tabsHTML();
+ if(!$('#m3go'))paneRender();
+ const b=$('#m3go');if(b)b.disabled=true;setStat('m3stat','Designing your model…');
+ try{
+  let r;
+  if(LOCAL){
+   r=await lgen([{role:'system',content:'You design simple, accurate 3D teaching models out of basic shapes for university students. y is up. Everything fits between -5 and 5.'},
+    {role:'user',content:`${pickSlides(q||'')}\n\n${m3Brief(q)} Build it from 6 to 20 parts. For each part give: name, shape (box, sphere, cylinder, cone, torus or capsule), pos = centre [x,y,z], size = [width,height,depth], color as "#rrggbb" (different colours for different parts), opacity (1 for solid, 0.25 for outer shells so inner parts show), info = one sentence on what it is or does, slide = the ${U()} number it comes from. Put parts inside or touching each other like a real model.`}],
+    {schema:MSCHEMA,max:1800});
+  }else{
+   const extra=await curImages();
+   r=await ask(m=>`${m}\n\nBuild a 3D teaching model for a university student studying the material above. They are looking at ${cap(U())} ${S.cur}. ${m3Brief(q)}
+Make a clear, accurate model out of simple shapes, like a good museum or textbook model, so the student understands the structure and how the parts relate. Use 8 to 45 parts.
+Coordinates: y is up; the whole model fits inside -5..5 on each axis.
+Each part has:
+- name: short label (2-4 words)
+- shape: box, sphere, cylinder, cone, torus, capsule or rod
+- pos: [x,y,z] centre of the part (for a rod: its start point)
+- to: [x,y,z] end point (rods only; use rods for bonds, connections, fibres or arrows)
+- size: [width,height,depth], the full size along x, y and z before rotation (cylinders, cones and capsules stand along y; a torus lies in the x-y plane; for a rod size[0] is its thickness)
+- rot: [x,y,z] rotation in degrees
+- color: "#rrggbb", realistic or textbook colours; different kinds of part get clearly different colours
+- opacity: 1 for solid parts; about 0.2-0.3 for outer shells, membranes and casings so the inside shows
+- info: 1-2 sentences on what the part is and what it does, using the material where possible
+- slide: the ${U()} number it relates to, or 0
+Repeated parts (e.g. many ribosomes, several atoms of one element) are separate parts with the same name. Parts nest or touch realistically; nothing floats at random. If the topic is abstract (a process, a hierarchy, a cycle), build a clear 3D diagram of it instead: stacked layers, blocks joined by rods, a ring of stages.
+Return JSON only: {"title":"...","about":"1-2 sentences on what the model shows","parts":[{"name":"...","shape":"sphere","pos":[0,0,0],"size":[2,2,2],"rot":[0,0,0],"color":"#88ccee","opacity":1,"info":"...","slide":3}]}`,{modelTier:'default'},true,extra);
+  }
+  const m=cleanModel(r,q);if(!m)throw new Error('No model came back. Try again, or describe what to build.');
+  m.labels=true;m.auto=!matchMedia('(prefers-reduced-motion: reduce)').matches;S.model=m;save();
+ }catch(e){busy=false;const b2=$('#m3go');if(b2)b2.disabled=false;setStat('m3stat',errText(e),1);return}
+ busy=false;if(S.tab==='model')paneRender();
+ if(innerWidth<820&&!$('.viewer').classList.contains('min'))$('#hideSl').click();
+}
+
+function m3Stop(){document.body.classList.remove('m3full');$('body>#m3')?.remove();if(M3V){M3V.stop();M3V=null}}
+async function m3Mount(model){
+ m3Stop();const tok=++m3Tok;let T;
+ const msg=t=>{const e=$('#m3msg');if(e){e.textContent=t;e.hidden=!t}};
+ try{T=await three()}catch(e){msg('Could not load the 3D viewer. Check your connection and try again.');return}
+ const host=$('#m3v');if(tok!==m3Tok||!host||S.model!==model)return;
+ const cv=document.createElement('canvas');let rd;
+ try{rd=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'low-power'})}catch(e){msg('This device or browser can\'t show 3D graphics.');return}
+ host.prepend(cv);msg('');
+ rd.setPixelRatio(Math.min(2,devicePixelRatio||1));rd.outputColorSpace=T.SRGBColorSpace;rd.toneMapping=T.ACESFilmicToneMapping;
+ const scene=new T.Scene(),cam=new T.PerspectiveCamera(38,1,.01,500);
+ scene.add(new T.HemisphereLight(0xffffff,0x6f7d8c,2.1));
+ const d1=new T.DirectionalLight(0xffffff,2.4);d1.position.set(5,9,7);scene.add(d1);
+ const d2=new T.DirectionalLight(0xdfe9ff,.9);d2.position.set(-6,-3,-5);scene.add(d2);
+ const root=new T.Group();scene.add(root);
+ const G={box:[new T.BoxGeometry(1,1,1),[1,1,1]],sphere:[new T.SphereGeometry(.5,48,28),[1,1,1]],cylinder:[new T.CylinderGeometry(.5,.5,1,48),[1,1,1]],
+  cone:[new T.ConeGeometry(.5,1,48),[1,1,1]],torus:[new T.TorusGeometry(.38,.12,24,72),[1,1,.24]],capsule:[new T.CapsuleGeometry(.25,.5,10,28),[.5,1,.5]],rod:[new T.CylinderGeometry(1,1,1,20),[1,1,1]]};
+ const mats=[],meshes=[],up=new T.Vector3(0,1,0);
+ model.parts.forEach((p,i)=>{
+  const op=p.opacity<.98,mat=new T.MeshStandardMaterial({color:p.color,roughness:.5,metalness:.04,transparent:op,opacity:p.opacity,depthWrite:!op,side:op?T.DoubleSide:T.FrontSide});mats.push(mat);
+  const [g,ext]=G[p.shape],m=new T.Mesh(g,mat);
+  if(p.shape==='rod'){const a=new T.Vector3(...p.pos),b=new T.Vector3(...p.to),len=Math.max(.01,a.distanceTo(b)),r=p.size[0]/2;
+   m.scale.set(r,len,r);m.position.copy(a).add(b).multiplyScalar(.5);if(len>.01)m.quaternion.setFromUnitVectors(up,b.clone().sub(a).normalize())}
+  else{m.scale.set(p.size[0]/ext[0],p.size[1]/ext[1],p.size[2]/ext[2]);m.position.set(...p.pos);m.rotation.set(...p.rot.map(d=>d*Math.PI/180))}
+  m.renderOrder=op?1:0;m.userData={name:p.name,op:p.opacity,home:m.position.clone(),color:new T.Color(p.color)};root.add(m);meshes.push(m)});
+ const box=new T.Box3().setFromObject(root),ctr=box.getCenter(new T.Vector3()),rad=Math.max(.5,box.getSize(new T.Vector3()).length()/2);
+ root.position.copy(ctr).negate();
+ const home={th:.7,ph:1.12,dist:rad/Math.sin(cam.fov*Math.PI/360)*.88};const v={...home};let ex=model.exploded?1:0;
+ const place=()=>{cam.position.set(v.dist*Math.sin(v.ph)*Math.sin(v.th),v.dist*Math.cos(v.ph),v.dist*Math.sin(v.ph)*Math.cos(v.th));cam.lookAt(0,0,0);cam.near=v.dist/100;cam.far=v.dist*10;cam.updateProjectionMatrix()};
+ /* labels: one per name */
+ const lab=$('#m3l'),first=new Map();meshes.forEach(m=>{if(!first.has(m.userData.name))first.set(m.userData.name,m)});
+ lab.innerHTML=[...first.keys()].map(n=>`<span>${esc(n)}</span>`).join('');const spans=[...lab.children],lm=[...first.values()];
+ const size=()=>{const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;rd.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
+ const ro=new ResizeObserver(size);ro.observe(host);size();
+ const hl=()=>meshes.forEach(m=>{const on=model.sel&&m.userData.name===model.sel;m.material.emissive.copy(on?m.userData.color:new T.Color(0));m.material.emissiveIntensity=on?.55:0;
+  if(model.sel&&!on&&!m.material.transparent){m.material.transparent=true;m.material.opacity=.35;m.material.needsUpdate=true;m.userData.dim=1}else if(m.userData.dim&&(!model.sel||on)){m.material.transparent=false;m.material.opacity=1;m.material.needsUpdate=true;m.userData.dim=0}});
+ hl();
+ /* drag to turn, pinch or wheel to zoom, tap to pick */
+ const pts=new Map();let moved=0,pinch=0;
+ const pick=(x,y)=>{const r=host.getBoundingClientRect(),rc=new T.Raycaster();rc.setFromCamera(new T.Vector2((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1),cam);
+  const hits=rc.intersectObjects(meshes,false),hit=hits.find(h=>h.object.userData.op>.4)||hits[0];
+  m3Select(hit?hit.object.userData.name:'')};
+ host.onpointerdown=e=>{host.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;if(pts.size===2){const [a,b]=[...pts.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y)}};
+ host.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o)return;const dx=e.clientX-o.x,dy=e.clientY-o.y;o.x=e.clientX;o.y=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
+  if(pts.size===1){v.th-=dx*.008;v.ph=Math.min(3.04,Math.max(.1,v.ph-dy*.008))}
+  else if(pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch)zoom(pinch/d);pinch=d}};
+ host.onpointerup=host.onpointercancel=e=>{const one=pts.size===1;pts.delete(e.pointerId);pinch=0;if(one&&moved<6&&e.type==='pointerup')pick(e.clientX,e.clientY)};
+ const zoom=k=>{v.dist=Math.min(home.dist*4,Math.max(home.dist*.25,v.dist*k))};
+ host.onwheel=e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.0012))};
+ host.onkeydown=e=>{const k={ArrowLeft:()=>v.th-=.15,ArrowRight:()=>v.th+=.15,ArrowUp:()=>v.ph=Math.max(.1,v.ph-.12),ArrowDown:()=>v.ph=Math.min(3.04,v.ph+.12),'+':()=>zoom(.85),'=':()=>zoom(.85),'-':()=>zoom(1.18)}[e.key];if(k){e.preventDefault();e.stopPropagation();k()}};
+ /* loop */
+ let raf=0,last=performance.now();const tmp=new T.Vector3();
+ const loop=t=>{raf=requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000);last=t;if(document.hidden)return;
+  if(model.auto&&!pts.size)v.th+=dt*.35;
+  const want=model.exploded?1:0;ex+=(want-ex)*Math.min(1,dt*6);
+  meshes.forEach(m=>{tmp.copy(m.userData.home).sub(ctr).multiplyScalar(ex*.9);m.position.copy(m.userData.home).add(tmp)});
+  place();rd.render(scene,cam);
+  const show=model.labels!==false,w=host.clientWidth,h=host.clientHeight;lab.hidden=!show;
+  if(show){const placed=[];lm.map((m,i)=>{m.getWorldPosition(tmp).project(cam);return {i,x:(tmp.x+1)/2*w,y:(1-tmp.y)/2*h,z:tmp.z,on:m.userData.name===model.sel}}).sort((a,b)=>(b.on-a.on)||(a.z-b.z)).forEach(o=>{
+   const s=spans[o.i];if(!s._w){s._w=s.offsetWidth||80;s._h=s.offsetHeight||20}
+   const r={l:o.x-s._w/2-2,r:o.x+s._w/2+2,t:o.y-s._h/2-1,b:o.y+s._h/2+1};
+   const vis=o.z<1&&o.x>-20&&o.x<w+20&&o.y>-10&&o.y<h+10&&!placed.some(q=>q.l<r.r&&r.l<q.r&&q.t<r.b&&r.t<q.b);
+   s.style.display=vis?'':'none';s.classList.toggle('on',o.on);if(vis){placed.push(r);s.style.transform=`translate(${(o.x-s._w/2).toFixed(1)}px,${(o.y-s._h/2).toFixed(1)}px)`}})}};
+ raf=requestAnimationFrame(loop);
+ M3V={hl,reset(){Object.assign(v,home)},stop(){cancelAnimationFrame(raf);ro.disconnect();Object.values(G).forEach(([g])=>g.dispose());mats.forEach(x=>x.dispose());rd.dispose();try{rd.forceContextLoss()}catch(e){}cv.remove()}};
+}
+function m3Info(m){const sel=m.sel?m.parts.find(x=>x.name===m.sel):null;return sel?`<h3>${esc(sel.name)}</h3><p>${esc(sel.info||'No description.')}${goLink(sel.slide)}</p><div class="bar" style="margin:10px 0 0"><button class="btn sm" type="button" data-m3ask="${esc(sel.name)}">${ic('chat')}Ask the tutor</button><button class="btn sm ghost" type="button" data-part="">${ic('x')}Deselect</button></div>`:`<h3>${esc(m.title)}</h3><p>${esc(m.about)}</p><p class="mute sm-t" style="margin:8px 0 0">Tap a part on the model or below to learn about it. It's built from simple shapes, so check details against your ${U()}s.</p>`;}
+function m3Select(name){
+ const m=S.model;if(!m)return;m.sel=name&&m.sel!==name?name:'';save();
+ const info=$('#m3info');if(info)info.innerHTML=m3Info(m);
+ document.querySelectorAll('.m3parts [data-part]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.part===m.sel));
+ M3V?.hl();
+}
+function m3Full(on){const c=$('#m3');if(!c)return;on=on??!c.classList.contains('full');if(on===c.classList.contains('full'))return;
+ if(on){const ph=document.createElement('div');ph.id='m3ph';ph.style.height=c.offsetHeight+'px';c.before(ph);document.body.append(c)}else{const ph=$('#m3ph');if(ph){ph.replaceWith(c)}else c.remove()}
+ c.classList.toggle('full',on);document.body.classList.toggle('m3full',on);const b=$('#m3full');if(b){b.setAttribute('aria-pressed',on);b.innerHTML=ic(on?'shrink':'expand');b.setAttribute('aria-label',on?'Exit full screen':'Full screen')}$('#m3v')?.focus()}
+
 /* ---------- events ---------- */
 const drop=$('#drop'),fi=$('#file');
 fi.addEventListener('change',()=>{openFile(fi.files[0]);fi.value=''});
@@ -1072,7 +1261,15 @@ document.addEventListener('click',e=>{
  if(t.dataset.chip){const c=t.dataset.chip;if(/test me/i.test(c))sendChat(`Ask me one question to test my understanding of this ${U()}.`);else if(/connect/.test(c))sendChat(`How does this ${U()} connect to the rest of the material?`);else if(/^Give/.test(c))sendChat(`Give me a real-world example for this ${U()}.`);else sendChat(c);return}
  if(t.dataset.why){const i=+t.dataset.why,q=S.quiz.qs[i];if(q.slide)go(q.slide);sendChat(`I got this quiz question wrong: "${q.question}" ${S.quiz.picks[i]==null?"I didn't answer it":`I chose "${q.options[S.quiz.picks[i]]}"`} and the answer is "${q.options[q.answer]}". Help me understand why.`);return}
  if(t.dataset.op!=null){S.quiz.picks[S.quiz.i]=+t.dataset.op;save();vQuiz();$('#nextQ')?.focus();return}
+ if(t.dataset.m3){mkModel(/^Model this/.test(t.dataset.m3)?'':t.dataset.m3);return}
+ if(t.dataset.part!=null){m3Select(t.dataset.part);return}
+ if(t.dataset.m3ask){const n=t.dataset.m3ask,x=S.model?.parts.find(p=>p.name===n);if(x?.slide)go(x.slide);m3Full(false);sendChat(`In the 3D model of ${S.model?.title||'this'}, explain the part "${n}": what it is, what it does and how it connects to the other parts.`);return}
  switch(t.id){
+  case 'm3auto':S.model.auto=!S.model.auto;save();t.setAttribute('aria-pressed',S.model.auto);break;
+  case 'm3lab':S.model.labels=S.model.labels===false;save();t.setAttribute('aria-pressed',S.model.labels);break;
+  case 'm3exp':S.model.exploded=!S.model.exploded;save();t.setAttribute('aria-pressed',S.model.exploded);break;
+  case 'm3reset':M3V?.reset();break;
+  case 'm3full':m3Full();break;
   case 'mkNotes':mkNotes();break;
   case 'cpNotes':try{navigator.clipboard.writeText(S.notes).then(()=>{t.innerHTML=ic('check');t.setAttribute('aria-label','Copied')},()=>setStat('nstat','Copy failed',1))}catch(x){setStat('nstat','Copy failed',1)}break;
   case 'clrChat':S.chat=[];save();vTutor();break;
@@ -1088,10 +1285,12 @@ document.addEventListener('click',e=>{
   case 'got':cardMove(true);break;
  }
 });
-document.addEventListener('input',e=>{if(e.target.id==='q'){S.draft=e.target.value;e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,160)+'px'}});
-document.addEventListener('submit',e=>{if(e.target.id==='askF'){e.preventDefault();sendChat($('#q').value)}});
+document.addEventListener('input',e=>{if(e.target.id==='q'||e.target.id==='m3q'){if(e.target.id==='q')S.draft=e.target.value;e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,160)+'px'}});
+document.addEventListener('submit',e=>{if(e.target.id==='askF'){e.preventDefault();sendChat($('#q').value)}if(e.target.id==='m3F'){e.preventDefault();mkModel($('#m3q').value)}});
 document.addEventListener('keydown',e=>{
  if(e.target.id==='q'){if(e.key!=='Enter'||e.shiftKey||e.ctrlKey||e.metaKey||e.altKey)return;e.preventDefault();if(e.isComposing||e.keyCode===229||e.repeat)return;sendChat(e.target.value);return}
+ if(e.target.id==='m3q'){if(e.key!=='Enter'||e.shiftKey||e.isComposing||e.keyCode===229)return;e.preventDefault();mkModel(e.target.value);return}
+ if(e.key==='Escape'&&$('#m3.full')){m3Full(false);return}
  if(e.target.id==='fc'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();flip();return}
  if(!S.deck||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
  if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(S.cur-1)}
@@ -1114,7 +1313,7 @@ if(LOCAL){modelChip();const f=document.querySelector('.flist li:last-child');if(
 async function boot(d){
  if(d&&d.deck)S={...S,...d};
  else{try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&x.deck)S={...S,...x}}catch(e){}}
- if(S.tab&&!['tutor','notes','quiz','cards'].includes(S.tab))S.tab='tutor';
+ if(S.tab&&!['tutor','notes','quiz','cards','model'].includes(S.tab))S.tab='tutor';
  render();
  if(S.deck){const f=await loadFile();if(f&&S.deck&&f.name.replace(/\.[^.]+$/,'')===S.deck.name)openFile(f,true)}
 }
