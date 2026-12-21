@@ -5,3 +5,24 @@ iframe{display:block;width:100%;height:100%;border:0}
 #off h1{font-size:19px;margin:10px 0 0}
 #off p{margin:0 0 12px;color:#5b5870}
 #off button{font:600 15px system-ui,sans-serif;height:44px;padding:0 18px;border:0;border-radius:12px;background:#4338ca;color:#fff;cursor:pointer}
+
+#keybox{position:fixed;inset:0;overflow:auto;background:#f6f3ee;font:15px/1.5 system-ui,sans-serif;color:#1f1d2b}
+#keybox[hidden]{display:none}
+#kform{max-width:420px;margin:0 auto;padding:28px 20px 32px;display:flex;flex-direction:column;gap:8px}
+#kform h1{font-size:21px;margin:6px 0 0}
+#kform p{margin:0;color:#5b5870}
+#kform ol{margin:4px 0 8px;padding-left:22px;color:#1f1d2b}
+#kform li{margin:3px 0}
+#kform a{color:#4338ca}
+#kform label{font-weight:600;margin-top:4px}
+#key{font:15px ui-monospace,monospace;height:44px;padding:0 12px;border:1px solid #cfcadb;border-radius:12px;background:#fff;color:#1f1d2b}
+#key:focus{outline:2px solid #4338ca;outline-offset:1px}
+#kform .note{font-size:13px}
+#kerr{color:#b42318!important;font-weight:600;min-height:0}
+#kerr:empty{display:none}
+#kform button{font:600 15px system-ui,sans-serif;height:44px;border-radius:12px;cursor:pointer}
+#ksave{border:0;background:#4338ca;color:#fff;margin-top:6px}
+#ksave:disabled{opacity:.6;cursor:wait}
+#kform .link{border:0;background:none;color:#4338ca}
+#kform .danger{color:#b42318}
+#kform [hidden]{display:none}

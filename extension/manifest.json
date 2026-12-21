@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Slide study",
-  "version": "1.1.0",
-  "description": "An AI tutor in your browser's side panel that reads the PDF you have open and follows the page you're on.",
+  "version": "1.2.0",
+  "description": "Claude (with your own key) or a free AI in your browser's side panel. It reads the PDF you have open and follows the page you're on.",
   "icons": {
     "16": "icon16.png",
     "32": "icon32.png",
@@ -24,7 +24,8 @@
   },
   "permissions": [
     "sidePanel",
-    "contextMenus"
+    "contextMenus",
+    "storage"
   ],
   "host_permissions": [
     "<all_urls>"

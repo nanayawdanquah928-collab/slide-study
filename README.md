@@ -21,6 +21,8 @@ An AI tutor in the browser's side panel. Open a lecture PDF in the browser as us
 4. Click **Details** under Slide study and turn on **Allow access to file URLs** (for PDFs saved on your computer).
 5. Pin Slide study from the puzzle-piece menu and click its icon.
 
+With the extension you can use **Claude with your own API key** (paste it into the panel the first time; get one at console.anthropic.com; roughly 1-5 US cents per question; the key stays in your browser) or the free on-device AI.
+
 How it follows the page: browser PDF readers don't tell extensions which page is showing, so about once a second the panel takes a picture of the PDF tab and compares it with the PDF's pages, all on your computer. If it's ever wrong, use the arrows at the top of the panel.
 
 The panel loads the live site (`index.html?panel=1`), so it always has the newest version. Its source is in `extension/`.

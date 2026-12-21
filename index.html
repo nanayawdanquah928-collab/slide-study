@@ -254,7 +254,7 @@ body.quizmode .side{width:min(100%,760px);justify-self:center}
 .lockbar svg{color:var(--acc);width:18px;height:18px}.lockbar .btn{margin-left:auto}
 /* extension side panel: tutor only */
 #pwait,.pbar{display:none}
-body.panel .hero>div:first-child,body.panel .steps,body.panel .drop>:not(#pwait):not(#lbar):not(#prog):not(#err):not(#file){display:none}
+body.panel .hero>div:first-child,body.panel .steps,body.panel .drop>:not(#pwait):not(#lbar):not(#prog):not(#err):not(#file):not(#other){display:none}
 body.panel .hero{grid-template-columns:minmax(0,1fr);padding:18px 14px}
 body.panel #pwait{display:grid;justify-items:center;gap:8px}
 body.panel #pwait h2{margin:4px 0 0;font-size:20px}body.panel #pwait p{margin:0;color:var(--mute);font-size:14px}
@@ -439,6 +439,7 @@ body.asleep .gut,body.asleep .side{display:none}
  <p class="mute">It runs on this device, with no account and no limits. Pick a size: it downloads once and is saved in this browser. Use Wi-Fi if you can.</p>
  <div id="mlist" class="mlist"></div>
  <p id="nogpu" class="warn" hidden>This browser can't run the free AI. Use a recent Chrome or Edge on a computer, or <a id="clink" target="_blank" rel="noopener">open the Claude version</a>.</p>
+ <p class="sm-t" id="pkey" hidden>Want smarter answers with no download? <a href="#" data-keyui>Use Claude with your own key</a>.</p>
  <p class="mute sm-t">The free AI is less capable than Claude: check important facts against your slides. It reads text only, not pictures.</p>
  <div class="mrow"><button class="btn" type="button" id="mcancel">Cancel</button><button class="btn pri" type="button" id="mgo">Download and start</button></div>
 </div></div>
@@ -501,6 +502,30 @@ hot?.snapshot(()=>S);
 const U=()=>S.deck?.unit||'slide';
 const N=()=>S.deck?.slides.length||0;
 
+/* ---------- Claude through the browser extension (the student's own API key) ---------- */
+const INPANEL=new URLSearchParams(location.search).has('panel')&&window.parent!==window;
+const APIMODE=INPANEL&&new URLSearchParams(location.search).get('api')==='1'&&!window.claude;
+let extOrigin=null;
+if(INPANEL)addEventListener('message',e=>{if(e.source===parent&&/^(chrome|moz)-extension:\/\//.test(e.origin)&&!extOrigin)extOrigin=e.origin});
+if(APIMODE){
+ let rid=0;const pend=new Map();
+ addEventListener('message',e=>{if(e.source!==parent||e.origin!==extOrigin)return;const m=e.data||{};const p=pend.get(m.id);if(!p)return;
+  if(m.type==='ss-ai-text')p.onText?.({text:m.text});
+  else if(m.type==='ss-ai-done'){pend.delete(m.id);p.ok(m)}
+  else if(m.type==='ss-ai-err'){pend.delete(m.id);p.no({code:m.code,message:m.message})}});
+ const b64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)});
+ const call=async(input,o={},json)=>{
+  const t0=Date.now();while(!extOrigin&&Date.now()-t0<4000)await new Promise(r=>setTimeout(r,100));
+  if(!extOrigin)throw {message:'The tutor lost touch with the extension. Close and reopen the side panel.'};
+  const images=o.images?await Promise.all(o.images.map(b64)):[];const id=++rid;
+  return new Promise((ok,no)=>{pend.set(id,{ok,no,onText:o.onText});parent.postMessage({type:'ss-ai',id,input,images,json:!!json},extOrigin)})};
+ const fn=(i,o)=>call(i,o,false).then(m=>({text:m.text}));
+ fn.json=(i,o)=>call(i,o,true).then(m=>m.data);
+ fn.limits=async()=>({images:true});
+ window.claude={use:async k=>{if(k!=='sample')throw new Error('not available');return fn}};
+}
+const keyUI=()=>parent.postMessage({type:'ss-keyui'},extOrigin||'*');
+
 /* ---------- AI ---------- */
 (async()=>{if(!window.claude?.use){aiKnown=true;return}try{sample=await window.claude.use('sample')}catch(e){sample=null}
  aiKnown=true;$('#noai').hidden=!!sample;document.body.classList.toggle('noai-on',!sample);
@@ -531,7 +556,7 @@ async function ask(input,opts={},json,extra){
  if(m.imgs.length)o.images=m.imgs.map(i=>i.blob);
  const run=o2=>json?sample.json(input(m.text),o2):sample(input(m.text),o2);
  try{return await run(o)}catch(e){
-  if(o.images&&e?.code!=='rate_limited'&&e?.code!=='not_granted'){delete o.images;return await run(o)}
+  if(o.images&&!['rate_limited','not_granted','badkey','nocredit','nokey','busy','net','refusal','stopped'].includes(e?.code)){delete o.images;return await run(o)}
   throw e}
 }
 const errText=e=>e?.code==='rate_limited'?'Too many requests right now. Wait a minute, then try again.':e?.code==='not_granted'?'AI access was not allowed for this page.':(e?.message||'Something went wrong. Try again.');
@@ -551,7 +576,7 @@ const getModel=()=>{try{const id=localStorage.getItem(MKEY);return MODELS.find(m
 let engine=null,engineId=null,loadingP=null,pickRes=null;
 const hasGPU=()=>!!navigator.gpu||!!window.__testEngine;
 function aiStatus(t,p){const b=$('#aibar');if(!b)return;b.hidden=!t;if(!t)return;b.querySelector('span').textContent=t;b.querySelector('i').style.width=(p==null?8:Math.max(4,p*100))+'%'}
-function modelChip(){const c=$('#mchip');if(!c)return;c.hidden=!LOCAL;const m=getModel();c.querySelector('span').textContent=m?`Free AI · ${m.name}`:'Free AI'}
+function modelChip(){const c=$('#mchip');if(!c)return;if(APIMODE){c.hidden=false;c.setAttribute('aria-label','Claude key settings');c.querySelector('span').textContent='Claude';return}c.hidden=!LOCAL;const m=getModel();c.querySelector('span').textContent=m?`Free AI · ${m.name}`:'Free AI'}
 function openPicker(){
  const cur=getModel()||MODELS[1];const d=$('#picker');
  d.querySelector('#mlist').innerHTML=MODELS.map(m=>`<label class="mopt"><input type="radio" name="mdl" value="${m.id}"${m.id===cur.id?' checked':''}><span><b>${m.name}</b> <em>${m.size}</em><small>${m.note}</small></span></label>`).join('');
@@ -568,6 +593,9 @@ async function getEngine(m){
   aiStatus('Starting the free AI…',0);
   try{
    if(engine){try{await engine.unload()}catch(e){}engine=null}
+   if(!window.__testEngine&&navigator.gpu){let ad=null;try{ad=await navigator.gpu.requestAdapter()}catch(e){}
+    if(!ad)throw {plain:true,message:"Your browser won't let the free AI use this laptop's graphics chip (WebGPU is turned off or blocked). Update your graphics driver and browser, then restart. Or use the Claude version, which needs no download."};
+   }
    const src=`import {WebWorkerMLCEngineHandler} from "${WL}";const h=new WebWorkerMLCEngineHandler();self.onmessage=m=>h.onmessage(m);`;
    const w=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})),{type:'module'});
    const wl=await import(WL);
@@ -575,7 +603,7 @@ async function getEngine(m){
     const p=r.progress||0,mb=r.text.match(/(\d+)MB loaded/);
     aiStatus(/cache/i.test(r.text)&&!/fetch/i.test(r.text)?`Loading the ${m.name} AI from this device… ${Math.round(p*100)}%`:`Downloading the ${m.name} AI (${m.size})… ${Math.round(p*100)}%${mb?` · ${mb[1]} MB`:''}`,p)}});
    engineId=m.id;return engine;
-  }catch(e){engine=null;engineId=null;throw {message:`The free AI couldn't start on this device${e?.message?` (${String(e.message).slice(0,120)})`:''}. Try the Fast model, or use Chrome or Edge on a computer.`}}
+  }catch(e){engine=null;engineId=null;if(e?.plain)throw e;const why=String(e?.message||e||'');throw {message:/quota|storage|space/i.test(why)?"There isn't enough free storage for the free AI. Free up some disk space, or pick the Fast model.":/fetch|network|load/i.test(why)?"The free AI download was cut off. Check your internet (it needs a steady connection), then try again.":/memory|OOM|device.*lost/i.test(why)?"The laptop ran out of graphics memory. Tap Free AI at the top and pick Fast.":`The free AI couldn't start on this device${why&&why!=='[object Object]'?` (${why.slice(0,140)})`:''}. Try the Fast model, or use the Claude version.`}}
   finally{aiStatus('')}
  })();
  try{return await loadingP}finally{loadingP=null}
@@ -1233,7 +1261,7 @@ drop.addEventListener('drop',e=>openFile(e.dataTransfer.files[0]));
 $('#newBtn').addEventListener('click',()=>{if(busy)return;S.deck=null;R=null;save();render()});
 $('#prev').addEventListener('click',()=>go(S.cur-1));
 $('#clink').href=CLAUDE_URL;
-$('#mchip').addEventListener('click',async()=>{if(busy)return;const old=getModel()?.id;const id=await openPicker();if(id&&id!==old&&engine){try{await engine.unload()}catch(e){}engine=null;engineId=null}});
+$('#mchip').addEventListener('click',async()=>{if(APIMODE){keyUI();return}if(busy)return;const old=getModel()?.id;const id=await openPicker();if(id&&id!==old&&engine){try{await engine.unload()}catch(e){}engine=null;engineId=null}});
 $('#mcancel').addEventListener('click',()=>closePicker(null));
 $('#mgo').addEventListener('click',()=>closePicker($('#picker input:checked')?.value));
 $('#picker').addEventListener('keydown',e=>{if(e.key==='Escape')closePicker(null)});
@@ -1308,7 +1336,9 @@ document.addEventListener('keydown',e=>{
   if(e.key==='ArrowLeft'){e.preventDefault();setW(cur+30)}else if(e.key==='ArrowRight'){e.preventDefault();setW(cur-30)}});}
 let raf=0;const stageObs=new ResizeObserver(()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{if(S.deck)draw()})});stageObs.observe($('#stage'));
 
-{const o=$('#other');o.innerHTML=LOCAL?`Have a Claude account? <a href="${CLAUDE_URL}" target="_blank" rel="noopener">Use the Claude version</a> for smarter answers.`:`No Claude account? <a href="${FREE_URL}" target="_blank" rel="noopener">Use the free version</a> that runs on your device.`;o.querySelector('a').style.color='var(--pri)';o.addEventListener('click',e=>e.stopPropagation())}
+{const o=$('#other');o.innerHTML=INPANEL?(LOCAL?'Want smarter answers? <a href="#" data-keyui>Use Claude with your own key</a>':'Using Claude with your own key. <a href="#" data-keyui>Key settings</a>'):LOCAL?`Have a Claude account? <a href="${CLAUDE_URL}" target="_blank" rel="noopener">Use the Claude version</a> for smarter answers.`:`No Claude account? <a href="${FREE_URL}" target="_blank" rel="noopener">Use the free version</a> that runs on your device.`;o.querySelector('a').style.color='var(--pri)';o.addEventListener('click',e=>e.stopPropagation())}
+if(APIMODE)modelChip();
+if(INPANEL){$('#pkey').hidden=false;document.addEventListener('click',e=>{if(e.target.closest('[data-keyui]')){e.preventDefault();if(!$('#picker').hidden)closePicker(null);keyUI()}})}
 if(LOCAL){modelChip();const f=document.querySelector('.flist li:last-child');if(f)f.innerHTML=`<span class="tile">${ic('lock')}</span><div><b>Free, private, no limits</b><span>The AI runs on your own device. Nothing is uploaded and no account is needed.</span></div>`;
  const pl=$('.pill');if(pl)pl.innerHTML=ic('spark')+'Free AI · runs on your device'}
 /* ---------- extension side panel ---------- */

@@ -6,7 +6,28 @@
 <link rel="stylesheet" href="panel.css">
 </head>
 <body>
-<iframe id="app" src="https://nanayawdanquah928-collab.github.io/slide-study/?panel=1" title="Slide study" allow="clipboard-write; fullscreen"></iframe>
+<iframe id="app" title="Slide study" allow="clipboard-write; fullscreen"></iframe>
+<div id="keybox" hidden>
+  <form id="kform">
+    <img src="icon48.png" alt="" width="40" height="40">
+    <h1>Use Claude</h1>
+    <p>Claude gives the best answers. It runs on your own Claude API key, paid by use: roughly 1–5 US cents per question.</p>
+    <ol>
+      <li>Open <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> and sign up or sign in.</li>
+      <li>Add a little credit under <b>Billing</b> (5 US dollars lasts a long time).</li>
+      <li>Under <b>API keys</b>, create a key and copy it.</li>
+      <li>Paste it below.</li>
+    </ol>
+    <label for="key">Your Claude API key</label>
+    <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…">
+    <p class="note">It's saved only in this browser on this computer. Don't paste it into any chat or share it.</p>
+    <p id="kerr" role="alert"></p>
+    <button id="ksave" type="submit">Save and use Claude</button>
+    <button id="kfree" type="button" class="link">Use the free AI instead</button>
+    <button id="kdel" type="button" class="link danger" hidden>Remove my key</button>
+    <button id="kback" type="button" class="link" hidden>Back</button>
+  </form>
+</div>
 <div id="off" hidden>
   <img src="icon48.png" alt="" width="48" height="48">
   <h1>You're offline</h1>
